@@ -2422,5 +2422,64 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;cons
   else if(g.mode==='host')g.es=gsub(g.code+'/i',v=>{const a=v.split(',').map(Number);g.in[1]={x:a[0],y:a[1],p:a[2],s:a[3],w:a[4],q:a[5]||.6,r:a[6]||0,t:a[7]||0};g.li=Date.now();g.hum[1]=true})}catch(e){}});
 }catch(e){console.error('hw-fit3',e)}})();
 </script>
+
+<style id="hw-fix1">
+/* ترتيب الزراير: مسافات كويسة + الباص مكان التبديل */
+#gbs{gap:14px 16px!important;grid-template-columns:62px 88px 72px!important;grid-template-rows:62px 88px!important;align-items:end!important}
+#gbs>span{grid-area:1/1}
+#gbs #bw{grid-area:1/2}
+#gbs #bt{grid-area:1/3}
+#gbs #bp{grid-area:2/1}
+#gbs #bs{grid-area:2/2}
+#gbs #br{grid-area:2/3}
+#gsk{gap:12px!important;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 196px*var(--k))!important}
+</style>
+<script>
+(()=>{try{
+/* ===== حماية من الشاشة السودة بعد الجون ===== */
+const fin=v=>typeof v==='number'&&isFinite(v);
+function clean(g){
+ if(!g)return;
+ const mid=(typeof FL!=='undefined'?FL/2:500),gy=(typeof GY!=='undefined'?GY:150);
+ try{
+  if(g.p)g.p.forEach(p=>{if(!p)return;if(!fin(p.x))p.x=mid;if(!fin(p.y))p.y=gy;if(!fin(p.vx))p.vx=0;if(!fin(p.vy))p.vy=0;if(p.fx!==undefined&&!fin(p.fx))p.fx=1});
+  const b=g.b;if(b){if(!fin(b.x))b.x=mid;if(!fin(b.y))b.y=gy;if(!fin(b.z))b.z=0;if(!fin(b.vx))b.vx=0;if(!fin(b.vy))b.vy=0;if(!fin(b.vz))b.vz=0}
+  const bx=b&&fin(b.x)?b.x:mid,vw=(typeof VW!=='undefined'?VW:800);
+  if(!fin(g.cam))g.cam=bx-vw/2;
+  if(g.cx!=null&&!fin(g.cx))g.cx=null;
+  ['fr','mm','sh','sl','slo','fl2','tl'].forEach(k=>{if(g[k]!=null&&!fin(g[k]))g[k]=0});
+  if(!fin(g.lt))g.lt=0;
+ }catch(e){}}
+const o0=gloop0;gloop0=function(t,g){clean(g);return o0.apply(this,arguments)};
+/* حالة الكانفس: خلّي كل فريم يبدأ نضيف حتى لو فريم قبله وقع في نص الرسم */
+const P=CanvasRenderingContext2D.prototype,sv=P.save,rs=P.restore;
+P.save=function(){if(this.canvas&&this.canvas.id==='pc')this.__d=(this.__d||0)+1;return sv.call(this)};
+P.restore=function(){if(this.canvas&&this.canvas.id==='pc'&&this.__d>0)this.__d--;return rs.call(this)};
+const gd0=gdraw;gdraw=function(){try{const c=$('pc').getContext('2d');let n=0;while(c.__d>0&&n++<60)c.restore();c.__d=0;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over'}catch(e){}return gd0.apply(this,arguments)};
+/* gHeal: متمسحش الكانفس (كان بيبقى أسود) واطلع من أي حالة عالقة بسرعة */
+gHeal=function(g,e){g.errRun=(g.errRun||0)+1;g.errTot=(g.errTot||0)+1;try{console.error('gloop',e)}catch(x){}
+ try{clean(g);const c=$('pc').getContext('2d');let n=0;while(c.__d>0&&n++<60)c.restore();c.__d=0;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0}catch(x){}
+ try{for(let s=0;s<2;s++)if(!g.rpl&&!g.p[g.c[s]])g.c[s]=gnear(s,-1)}catch(x){}
+ if(g.errRun===2){try{g.pc=[];g.pp=[];g.tr=[];g.cel=null;g.celSc=null;g.p.forEach(p=>{p.mv=null;p.go=null})}catch(x){}try{gcelHide()}catch(x){}}
+ if(g.errRun===3){try{if(g.cut){g.cut=null;$('s-pl').classList.remove('cutting');gSndStop()}}catch(x){}try{if(g.rpl)gRpEnd(g)}catch(x){}try{const f=document.getElementById('fan');if(f)f.classList.remove('on','sh')}catch(x){}}
+ if(g.errRun===8){try{g.fr=0;g.mm=0;g.st=null;g.sp=null;g.bn=null;g.acc=0;g.rpl=null;g.cut=null;$('s-pl').classList.remove('rping','cutting');gko()}catch(x){}}
+ if(g.errRun>=40&&g.errRun%40===0){try{g.fr=0;g.rpl=null;g.cut=null;$('s-pl').classList.remove('rping','cutting');gko()}catch(x){}}};
+/* حارس عام: أي حالة بعد الجون بتعلّق أكتر من اللازم بتتفك لوحدها */
+let wd=0,dark=0,gt=0;
+setInterval(()=>{try{const g=GM;if(!g||g.over){dark=0;return}const s=$('s-pl'),now=performance.now(),cl=s.classList;
+ if(cl.contains('rping')&&!g.rpl)cl.remove('rping');
+ if(cl.contains('cutting')&&!g.cut)cl.remove('cutting');
+ if(g.cut){g.__ct=g.__ct||now;if(now-g.__ct>9000){g.__ct=0;g.cut=null;cl.remove('cutting');try{gSndStop()}catch(e){}try{gko()}catch(e){}}}else g.__ct=0;
+ if(g.rpl){g.__rt=g.__rt||now;if(now-g.__rt>40000&&!g.rpl.keep){g.__rt=0;try{gRpEnd(g)}catch(e){g.rpl=null;cl.remove('rping')}}}else g.__rt=0;
+ if(g.fr>0&&!g.paused&&!g.rpl&&!g.cut){g.__ft=g.__ft||now;if(now-g.__ft>12000){g.__ft=0;g.fr=0;g.cel=null;g.celSc=null;try{gcelHide()}catch(e){}try{gko()}catch(e){}}}else g.__ft=0;
+ const f=document.getElementById('fan');if(f&&f.classList.contains('on')&&!g.cut){g.__fn=g.__fn||now;if(now-g.__fn>3000){g.__fn=0;f.classList.remove('on','sh')}}else g.__fn=0;
+ /* كشف الشاشة السودة: لو الكانفس أسود وانت مش في إعادة/مشهد/إيقاف، نفكّ كل حاجة ونكمل الماتش */
+ if(!g.paused&&!g.rpl&&!g.cut&&!cl.contains('rping')&&!cl.contains('cutting')&&!document.hidden){
+  const c=$('pc').getContext('2d'),w=c.canvas.width,h=c.canvas.height,d=c.getImageData(0,h>>1,w,1).data;let sum=0,k=0;for(let i=0;i<d.length;i+=4*9){sum+=d[i]+d[i+1]+d[i+2]+(255-d[i+3]);k++}
+  if(sum/k<10){dark++}else dark=0;
+  if(dark>=2){dark=0;try{clean(g);g.fr=0;g.mm=0;g.cel=null;g.celSc=null;g.pc=[];g.pp=[];g.tr=[];g.rpl=null;g.cut=null;g.cam=(g.b&&fin(g.b.x)?g.b.x:FL/2)-VW/2;g.cx=null;cl.remove('rping','cutting');gcelHide();if(f)f.classList.remove('on','sh');gko()}catch(e){}}
+ }else dark=0}catch(e){}},1000);
+}catch(e){console.error('hw-fix1',e)}})();
+</script>
 </body>
 </html>
