@@ -2425,14 +2425,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;cons
 
 <style id="hw-fix1">
 /* ترتيب الزراير: مسافات كويسة + الباص مكان التبديل */
-#gbs{gap:14px 16px!important;grid-template-columns:62px 88px 72px!important;grid-template-rows:62px 88px!important;align-items:end!important}
-#gbs>span{grid-area:1/1}
-#gbs #bw{grid-area:1/2}
-#gbs #bt{grid-area:1/3}
-#gbs #bp{grid-area:2/1}
-#gbs #bs{grid-area:2/2}
-#gbs #br{grid-area:2/3}
-#gsk{gap:12px!important;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 196px*var(--k))!important}
+#gbs{gap:18px 20px!important;grid-template-columns:72px 90px 76px!important;grid-template-rows:72px 90px!important;align-items:end!important;justify-items:center!important}#gbs>span{display:none}#gbs #bw{grid-area:1/1}#gbs #bt{grid-area:1/2}#gbs #bp{grid-area:2/1}#gbs #bs{grid-area:2/2}#gbs #br{grid-area:2/3}#gbs #bw,#gbs #bt,#gbs #bp{width:72px!important;height:72px!important}#gsk{gap:12px!important;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 214px*var(--k))!important}
 </style>
 <script>
 (()=>{try{
@@ -2461,7 +2454,7 @@ gHeal=function(g,e){g.errRun=(g.errRun||0)+1;g.errTot=(g.errTot||0)+1;try{consol
  try{clean(g);const c=$('pc').getContext('2d');let n=0;while(c.__d>0&&n++<60)c.restore();c.__d=0;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0}catch(x){}
  try{for(let s=0;s<2;s++)if(!g.rpl&&!g.p[g.c[s]])g.c[s]=gnear(s,-1)}catch(x){}
  if(g.errRun===2){try{g.pc=[];g.pp=[];g.tr=[];g.cel=null;g.celSc=null;g.p.forEach(p=>{p.mv=null;p.go=null})}catch(x){}try{gcelHide()}catch(x){}}
- if(g.errRun===3){try{if(g.cut){g.cut=null;$('s-pl').classList.remove('cutting');gSndStop()}}catch(x){}try{if(g.rpl)gRpEnd(g)}catch(x){}try{const f=document.getElementById('fan');if(f)f.classList.remove('on','sh')}catch(x){}}
+ if(g.errRun===3){try{if(g.cut){const u=g.cut;g.cut=null;$('s-pl').classList.remove('cutting');gSndStop();if(u.goal)ggoal(u.c.t);else{gtake(u.k)}}}catch(x){}try{if(g.rpl)gRpEnd(g)}catch(x){}try{const f=document.getElementById('fan');if(f)f.classList.remove('on','sh')}catch(x){}}
  if(g.errRun===8){try{g.fr=0;g.mm=0;g.st=null;g.sp=null;g.bn=null;g.acc=0;g.rpl=null;g.cut=null;$('s-pl').classList.remove('rping','cutting');gko()}catch(x){}}
  if(g.errRun>=40&&g.errRun%40===0){try{g.fr=0;g.rpl=null;g.cut=null;$('s-pl').classList.remove('rping','cutting');gko()}catch(x){}}};
 /* حارس عام: أي حالة بعد الجون بتعلّق أكتر من اللازم بتتفك لوحدها */
@@ -2469,17 +2462,37 @@ let wd=0,dark=0,gt=0;
 setInterval(()=>{try{const g=GM;if(!g||g.over){dark=0;return}const s=$('s-pl'),now=performance.now(),cl=s.classList;
  if(cl.contains('rping')&&!g.rpl)cl.remove('rping');
  if(cl.contains('cutting')&&!g.cut)cl.remove('cutting');
- if(g.cut){g.__ct=g.__ct||now;if(now-g.__ct>9000){g.__ct=0;g.cut=null;cl.remove('cutting');try{gSndStop()}catch(e){}try{gko()}catch(e){}}}else g.__ct=0;
+ if(g.cut){g.__ct=g.__ct||now;if(now-g.__ct>22000){g.__ct=0;cl.remove('cutting');try{gSndStop()}catch(e){}try{gcutEnd()}catch(e){g.cut=null;try{gko()}catch(_){}}}}else g.__ct=0;
  if(g.rpl){g.__rt=g.__rt||now;if(now-g.__rt>40000&&!g.rpl.keep){g.__rt=0;try{gRpEnd(g)}catch(e){g.rpl=null;cl.remove('rping')}}}else g.__rt=0;
  if(g.fr>0&&!g.paused&&!g.rpl&&!g.cut){g.__ft=g.__ft||now;if(now-g.__ft>12000){g.__ft=0;g.fr=0;g.cel=null;g.celSc=null;try{gcelHide()}catch(e){}try{gko()}catch(e){}}}else g.__ft=0;
  const f=document.getElementById('fan');if(f&&f.classList.contains('on')&&!g.cut){g.__fn=g.__fn||now;if(now-g.__fn>3000){g.__fn=0;f.classList.remove('on','sh')}}else g.__fn=0;
  /* كشف الشاشة السودة: لو الكانفس أسود وانت مش في إعادة/مشهد/إيقاف، نفكّ كل حاجة ونكمل الماتش */
  if(!g.paused&&!g.rpl&&!g.cut&&!cl.contains('rping')&&!cl.contains('cutting')&&!document.hidden){
-  const c=$('pc').getContext('2d'),w=c.canvas.width,h=c.canvas.height,d=c.getImageData(0,h>>1,w,1).data;let sum=0,k=0;for(let i=0;i<d.length;i+=4*9){sum+=d[i]+d[i+1]+d[i+2]+(255-d[i+3]);k++}
+  const c=$('pc').getContext('2d'),w=c.canvas.width,h=c.canvas.height,d=c.getImageData(0,h>>1,w,1).data;let sum=0,k=0;for(let i=0;i<d.length;i+=4*9){sum+=d[i+3]<20?0:d[i]+d[i+1]+d[i+2];k++}
   if(sum/k<10){dark++}else dark=0;
-  if(dark>=2){dark=0;try{clean(g);g.fr=0;g.mm=0;g.cel=null;g.celSc=null;g.pc=[];g.pp=[];g.tr=[];g.rpl=null;g.cut=null;g.cam=(g.b&&fin(g.b.x)?g.b.x:FL/2)-VW/2;g.cx=null;cl.remove('rping','cutting');gcelHide();if(f)f.classList.remove('on','sh');gko()}catch(e){}}
+  if(dark>=2){dark=0;try{try{const cv=$('pc');cv.width=cv.width}catch(_){}clean(g);g.fr=0;g.mm=0;g.cel=null;g.celSc=null;g.pc=[];g.pp=[];g.tr=[];g.rpl=null;g.cut=null;g.cam=(g.b&&fin(g.b.x)?g.b.x:FL/2)-VW/2;g.cx=null;cl.remove('rping','cutting');gcelHide();if(f)f.classList.remove('on','sh');gko()}catch(e){}}
  }else dark=0}catch(e){}},1000);
 }catch(e){console.error('hw-fix1',e)}})();
+</script>
+
+<script>
+(()=>{try{
+/* حماية نهائية من الشاشة السودة: أي صورة بايظة أو غلطة رسم ما تبوّظش الفريم */
+const P=CanvasRenderingContext2D.prototype,di=P.drawImage;
+P.drawImage=function(){try{const im=arguments[0];if(im&&im.tagName==='IMG'&&(!im.complete||!im.naturalWidth))return;return di.apply(this,arguments)}catch(e){}};
+function fb(c,g){const b=g.b;
+ try{gground(c,g)}catch(e){c.fillStyle='#166534';c.fillRect(0,0,CW,CVH)}
+ try{dgoal(c,0,0);dgoal(c,FL,1)}catch(e){}
+ const col=[0,1].map(t=>{const m=g.tm[t];return{j:t&&m.c1===g.tm[0].c1?m.c2:m.c1,c2:m.c2||'#fff',sh:m.c2||'#fff'}});
+ const it=g.p.map(p=>({y:p.y,p})).concat([{y:b.y,b:1}]).sort((x,y)=>x.y-y.y);
+ for(const o of it){try{if(o.b){const q=pr(b.x,b.y,b.z+3);c.fillStyle='#fff';c.strokeStyle='#111';c.beginPath();c.arc(q[0],q[1],5.5*q[2],0,7);c.fill();c.stroke()}else{const p=o.p;dpl(c,p,p.k?col[p.t]:{j:p.t?'#16a34a':'#f59e0b',c2:'#111',sh:'#111'},!p.k,g.hum[p.t]&&g.c[p.t]===p.i&&p.t===g.me)}}catch(e){}}}
+const gd1=gdraw;
+gdraw=function(){const g=GM;try{const r=gd1.apply(this,arguments);if(g)g.__de=0;return r}catch(e){
+ if(!g)return;g.__de=(g.__de||0)+1;try{console.error('gdraw',e)}catch(_){}
+ try{const c=$('pc').getContext('2d');let n=0;while(c.__d>0&&n++<60)c.restore();c.__d=0;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.clearRect(0,0,CW,CVH);fb(c,g)}catch(_){}
+ try{if(g.__de===2){g.cel=null;g.celSc=null;g.pc=[];g.pp=[];g.tr=[];try{gcelHide()}catch(_){}}
+  if(g.__de>=4){if(g.cut)gcutEnd();if(g.rpl)gRpEnd(g);g.fr=0;g.__de=0}}catch(_){try{g.cut=null;g.rpl=null;$('s-pl').classList.remove('cutting','rping')}catch(__){}}}};
+}catch(e){console.error('hw-fix2',e)}})();
 </script>
 </body>
 </html>
