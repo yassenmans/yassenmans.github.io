@@ -2573,6 +2573,14 @@ const kick=()=>{try{if(!cv)return;cv.style.opacity=on?'1':'0.999';on^=1;const c=
 setInterval(()=>{if(GM&&!document.hidden)kick()},700);
 ['ggoal','gko','gRpEnd','gRpStart','gcutEnd','gcutStart'].forEach(n=>{try{const f=window[n]||eval(n);if(typeof f!=='function')return;const w=function(){const r=f.apply(this,arguments);[0,60,250,700,1500].forEach(t=>setTimeout(kick,t));return r};eval(n+'=w')}catch(e){}});
 }catch(e){console.error('v36',e)}})();
+
+/* ===== v37: الإعادة اتقفلت على الموبايل (بتبطّأ وبتبوّظ الرسم بعد المهارات والأهداف) + حارس لحالة اللعيب العالقة ===== */
+(function(){try{
+const touch=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+const gs=gStart;gStart=function(){const r=gs.apply(this,arguments);try{if(touch()){GSEL.rp='0';const g=GM;if(g){g.rf=[];g.clips=[];g.cq=null}const q=document.getElementById('rpq');if(q)q.style.display='none'}}catch(e){}return r};
+setInterval(()=>{try{const g=GM;if(!g||g.rpl||g.cut||g.paused||document.hidden)return;g.p.forEach(p=>{const m=p.mv;if(!m){p.__mt=null;return}if(!p.__mt||p.__mt.m!==m||p.__mt.t!==m.t){p.__mt={m,t:m.t,at:performance.now()};return}if(performance.now()-p.__mt.at>900&&!(m.k==='stand')){p.mv=null;p._bk=false;p.__mt=null}});
+ if(g.pc&&g.pc.length>400)g.pc.splice(0,g.pc.length-400);if(g.pp&&g.pp.length>40)g.pp.splice(0,g.pp.length-40);if(g.tr&&g.tr.length>200)g.tr.splice(0,g.tr.length-200)}catch(e){}},300);
+}catch(e){console.error('v37',e)}})();
 </script>
 </body>
 </html>
