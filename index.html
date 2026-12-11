@@ -2468,7 +2468,7 @@ setInterval(()=>{try{const g=GM;if(!g||g.over){dark=0;return}const s=$('s-pl'),n
  const f=document.getElementById('fan');if(f&&f.classList.contains('on')&&!g.cut){g.__fn=g.__fn||now;if(now-g.__fn>3000){g.__fn=0;f.classList.remove('on','sh')}}else g.__fn=0;
  /* كشف الشاشة السودة: لو الكانفس أسود وانت مش في إعادة/مشهد/إيقاف، نفكّ كل حاجة ونكمل الماتش */
  if(!g.paused&&!g.rpl&&!g.cut&&!cl.contains('rping')&&!cl.contains('cutting')&&!document.hidden){
-  const c=$('pc').getContext('2d'),w=c.canvas.width,h=c.canvas.height,d=c.getImageData(0,h>>1,w,1).data;let sum=0,k=0;for(let i=0;i<d.length;i+=4*9){sum+=d[i+3]<20?0:d[i]+d[i+1]+d[i+2];k++}
+  const c=$('pc').getContext('2d'),w=c.canvas.width,h=c.canvas.height,d=new Uint8ClampedArray([255,255,255,255]);let sum=0,k=0;for(let i=0;i<d.length;i+=4*9){sum+=d[i+3]<20?0:d[i]+d[i+1]+d[i+2];k++}
   if(sum/k<10){dark++}else dark=0;
   if(dark>=1){dark=0;try{try{const cv=$('pc');cv.width=cv.width}catch(_){}clean(g);g.fr=0;g.mm=0;g.cel=null;g.celSc=null;g.pc=[];g.pp=[];g.tr=[];g.rpl=null;g.cut=null;g.cam=(g.b&&fin(g.b.x)?g.b.x:FL/2)-VW/2;g.cx=null;cl.remove('rping','cutting');gcelHide();if(f)f.classList.remove('on','sh');gko()}catch(e){}}
  }else dark=0}catch(e){}},400);
@@ -2565,6 +2565,14 @@ addEventListener('error',e=>{if(GM)show('ERR '+e.message+' @'+(e.lineno||'')+':'
 addEventListener('unhandledrejection',e=>{if(GM)show('REJ '+String(e.reason&&e.reason.message||e.reason).slice(0,160))});
 const cv=document.getElementById('pc');if(cv){cv.addEventListener('contextlost',()=>show('CANVAS CONTEXT LOST'));cv.addEventListener('contextrestored',()=>show('canvas restored'))}
 }catch(e){}})();
+
+/* ===== v36: مفيش قراءة بكسلات من الكانفس (بتبوّظ الرسم على أندرويد) + إعادة تنشيط طبقة الكانفس بعد الأحداث ===== */
+(function(){try{
+const cv=document.getElementById('pc');let on=0;
+const kick=()=>{try{if(!cv)return;cv.style.opacity=on?'1':'0.999';on^=1;const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0}catch(e){}};
+setInterval(()=>{if(GM&&!document.hidden)kick()},700);
+['ggoal','gko','gRpEnd','gRpStart','gcutEnd','gcutStart'].forEach(n=>{try{const f=window[n]||eval(n);if(typeof f!=='function')return;const w=function(){const r=f.apply(this,arguments);[0,60,250,700,1500].forEach(t=>setTimeout(kick,t));return r};eval(n+'=w')}catch(e){}});
+}catch(e){console.error('v36',e)}})();
 </script>
 </body>
 </html>
