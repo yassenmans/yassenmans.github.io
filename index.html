@@ -835,7 +835,7 @@ function extraHTML(){let streak=0,best=0,big=null,run=0;S.h.forEach((h,i)=>{if(h
  `}
 /* ===== حواري العجمي: شوارع + تحديات + بطولات ===== */
 const FB=CLAIMS_URL,esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fj=async(p,m,b)=>{try{const r=await fetch(FB+'/'+p+'.json',{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b)});return await r.json()}catch(e){return null}};
+const fj=async(p,m,b)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(FB+'/'+p+'.json',{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b),signal:ac.signal});return await r.json()}catch(e){return null}finally{clearTimeout(tm)}};
 const XI=()=>{try{const sl=F[S.fm];return myXI().map((p,i)=>p?{n:p.n,r:p.r,pos:sl[i],img:p.img||PH[p.n]||''}:null).filter(Boolean)}catch(e){return[]}};
 const OV=()=>{try{return stats(myXI(),F[S.fm],capLv()/100).ovr}catch(e){return 60}};
 const PAY=()=>{const c=me();return{n:S.cap.n,st:S.cap.st,tn:S.tn||'',club:c&&c.n,lg:c&&c.lg,coins:S.coins,t:Date.now(),xi:XI(),ph:S.cap.photo||'',ovr:OV()}};
@@ -1315,7 +1315,7 @@ function gHeal(g,e){g.errRun=(g.errRun||0)+1;g.errTot=(g.errTot||0)+1;try{consol
  try{for(let s=0;s<2;s++)if(!g.rpl&&!g.p[g.c[s]])g.c[s]=gnear(s,-1)}catch(x){}
  if(g.errRun===3){try{if(g.cut){g.cut=null;$('s-pl').classList.remove('cutting');gSndStop()}}catch(x){}try{if(g.rpl)gRpEnd(g)}catch(x){}try{gcelHide()}catch(x){}}
  if(g.errRun===20){try{g.fr=0;g.mm=0;g.st=null;g.sp=null;g.bn=null;g.acc=0;gko()}catch(x){}}}
-function gloop(t){const g=GM;if(!g)return;requestAnimationFrame(gloop);try{gloop0(t,g);g.errRun=0}catch(e){gHeal(g,e)}}
+function gloop(t,id){const g=GM;if(!g||(id!==undefined&&g.lid!==id))return;requestAnimationFrame(t2=>gloop(t2,id));try{gloop0(t,g);g.errRun=0}catch(e){gHeal(g,e)}}
 function gloop0(t,g){const dt=Math.min(.1,(t-(g.lt||t))/1000);g.lt=t;if(g.sl>0)g.sl-=dt;if(g.sh>0)g.sh-=dt;if(g.slo>0)g.slo-=dt;if(g.fl2>0)g.fl2-=dt;g.dtv=dt;
  const k=GKY,sg=g.me?-1:1,ix=(k.ArrowRight||k.d?1:0)-(k.ArrowLeft||k.a?1:0),iy=(k.ArrowDown||k.s?1:0)-(k.ArrowUp||k.w?1:0);{let jx=GJX,jy=GJY;const jm=Math.hypot(jx,jy);if(jm<.12)jx=jy=0;else{const s=(jm-.12)/.88/jm;jx*=s;jy*=s}const tx=(ix||jx)*sg,ty=iy||jy,a=Math.min(1,dt*20);GLI.x+=(tx-GLI.x)*a;GLI.y+=(ty-GLI.y)*a;if(!tx&&Math.abs(GLI.x)<.04)GLI.x=0;if(!ty&&Math.abs(GLI.y)<.04)GLI.y=0}GLI.r=GLI.r||(k.Shift?1:0);
  if(g.mode==='guest'){for(const p of g.p){p.vx=(p.tx-p.x)*8;p.vy=(p.ty-p.y)*8;p.ph+=Math.hypot(p.vx,p.vy)*dt*.085;const kp=1-Math.exp(-dt*24);p.x+=(p.tx-p.x)*kp;p.y+=(p.ty-p.y)*kp}{const kb=1-Math.exp(-dt*32);g.b.x+=(g.b.tx-g.b.x)*kb;g.b.y+=(g.b.ty-g.b.y)*kb}g.mm-=dt;
@@ -1329,13 +1329,13 @@ function gfin(){const g=GM;g.fin=1;g.ft=performance.now();const m=g.me,a=g.sc[m]
  if(g.mode==='host')setTimeout(()=>fj('gm/'+g.code,'DELETE'),5000);
  openM(`<div class="msg">${w?'🏆 كسبت!':d?'🤝 تعادل':'😔 خسرت'}<br>${esc(g.tm[0].n)} ${g.sc[0]} - ${g.sc[1]} ${esc(g.tm[1].n)}<br>+🪙${rw}</div><button class="main" id="gok" style="width:100%">تمام</button>`,e=>{if(e.target.id==='gok'){closeM();gquit()}})}
 function gquit(){const g=GM;gSndStop();$('s-pl').classList.remove('cutting');GM=null;$('aim').style.display='none';if(g&&g.es)g.es.close();gfit();try{document.fullscreenElement&&document.exitFullscreen();screen.orientation&&screen.orientation.unlock()}catch(e){}show('s-hub');hub()}
-function gStart(mode,code,tm,dur,cfg){closeM();const me1=mode==='guest'?1:0,g=GM={mode,code,tm,tl:dur*60,sc:[0,0],wx:gcfg(cfg),dur:dur,fr:0,p:[],b:{x:FL/2,y:GY,z:0,vx:0,vy:0,vz:0,o:null,kc:null,kt:0,og:0},c:[3,8],me:me1,cam:FL/2-VW/2,mm:0,mi:0,in:[{x:0,y:0,p:0,s:0,w:0,q:0,r:0,t:0},{x:0,y:0,p:0,s:0,w:0,q:0,r:0,t:0}],pr:[{p:0,s:0,w:0,t:0},{p:0,s:0,w:0,t:0}],st:null,bn:null,pt:[],sl:0,sh:0,fl2:0,fxf:0,hum:[true,mode==='host'],sw:[0,0],over:0,cf:1,tac:[0,0],bst:[0,0],bf:[1,1],subs:0,tk:0,used:[],paused:0,pend:0};
+function gStart(mode,code,tm,dur,cfg){closeM();try{if(GM&&GM.es)GM.es.close()}catch(e){}const me1=mode==='guest'?1:0,g=GM={mode,code,tm,tl:dur*60,sc:[0,0],wx:gcfg(cfg),dur:dur,fr:0,p:[],b:{x:FL/2,y:GY,z:0,vx:0,vy:0,vz:0,o:null,kc:null,kt:0,og:0},c:[3,8],me:me1,cam:FL/2-VW/2,mm:0,mi:0,in:[{x:0,y:0,p:0,s:0,w:0,q:0,r:0,t:0},{x:0,y:0,p:0,s:0,w:0,q:0,r:0,t:0}],pr:[{p:0,s:0,w:0,t:0},{p:0,s:0,w:0,t:0}],st:null,bn:null,pt:[],sl:0,sh:0,fl2:0,fxf:0,hum:[true,mode==='host'],sw:[0,0],over:0,cf:1,tac:[0,0],bst:[0,0],bf:[1,1],subs:0,tk:0,used:[],paused:0,pend:0};
  for(let s=0;s<2;s++)HM.forEach((h,i)=>{const x=s?FL-h[0]:h[0],y=h[1],r=(tm[s].pl&&tm[s].pl[i])||{n:rname(null,'f'+s+i),r:70};g.p.push({x,y,tx:x,ty:y,vx:0,vy:0,fx:s?-1:1,t:s,i:s*5+i,k:i,hx:x,hy:y,n:r.n,img:r.img||'',r:r.r||70,ph:0,kt:0,en:100,tc:0})});
  g.p.forEach(p=>{if(!p.img&&!PH[p.n])try{want(p.n)}catch(e){}});try{batch();pump()}catch(e){}gtake(g.p[3]);g.b.x=g.p[3].x+11;GLI.p=GLI.s=GLI.w=GLI.t=0;GLI.cs=0;const ks=Object.values(PLP).filter(u=>typeof u==='string'&&u.startsWith('http'));if(ks.length){GBG=new Image();GBG.src=pk(ks)}
  show('s-pl');try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}gfit();
  if(mode==='host')g.es=gsub(code+'/i',v=>{const a=v.split(',').map(Number);g.in[1]={x:a[0],y:a[1],p:a[2],s:a[3],w:a[4],q:a[5]||.6,r:a[6]||0,t:a[7]||0};g.li=Date.now();g.hum[1]=true});
  if(mode==='guest')g.es=gsub(code+'/s',gapply);
- requestAnimationFrame(gloop)}
+ {const id=g.lid=(window.GLID=(window.GLID||0)+1);requestAnimationFrame(t2=>gloop(t2,id))}}
 async function gmHost(d,cfg){const code=Math.random().toString(36).slice(2,6).toUpperCase(),a=gTeam();await fj('gm/'+code+'/meta','PUT',{h:UID,hn:S.cap.n,d,t:Date.now(),a,cf:cfg});
  openM(head('👥 غرفة '+code)+`<p style="text-align:center">ابعت الكود لصاحبك. مستنيه يدخل...</p><h1 style="text-align:center;letter-spacing:6px">${code}</h1><button class="dark" id="gsh" style="width:100%">📤 ابعت اللينك</button>`,e=>{if(e.target.id==='gsh')shareText(`تعالى نلعب ماتش بإيدينا في حواري العجمي! ادخل الغرفة ${code}: ${LINK('m='+code)}`)});
  const t0=Date.now(),iv=setInterval(async()=>{if($('modal').className!=='on'||Date.now()-t0>3e5){clearInterval(iv);return}const m=await fj('gm/'+code+'/meta/g');if(m){clearInterval(iv);gStart('host',code,[a,m.a],d,cfg)}},1500)}
@@ -2257,8 +2257,8 @@ const gs0=gstep;gstep=function(dt){const g=GM;if(g&&g.cdEnd&&performance.now()<g
  if(g&&g.b){const b=g.b;if(b.o||!b.ps)b.pto=null;else if(b.pto!=null&&g.p[b.pto]){const q=g.p[b.pto],dx=q.x-b.x,dy=q.y-b.y,d=Math.hypot(dx,dy)||1;if(d<15&&b.z<34){gtake(q);if(g.hum[q.t]&&q.k)g.c[q.t]=q.i;b.pto=null}else{const sp=Math.max(Math.hypot(b.vx,b.vy),230),a=Math.min(1,dt*4);b.vx+=(dx/d*sp-b.vx)*a;b.vy+=(dy/d*sp-b.vy)*a}}}};
 const ga0=gapply;gapply=function(){if(GM)GM.lastPk=Date.now();return ga0.apply(this,arguments)};
 const gS0=gStart;gStart=function(mode,code){gS0.apply(this,arguments);const g=GM;if(!g)return;g.cdEnd=mode==='guest'?0:performance.now()+3300;
- if(mode==='guest'){g.b.tx=g.b.x;g.b.ty=g.b.y;const iv=setInterval(async()=>{if(GM!==g){clearInterval(iv);return}if(Date.now()-(g.lastPk||0)<1200)return;const v=await fj('gm/'+code+'/s');if(GM===g&&typeof v==='string')gapply(v)},800)}
- if(mode==='host'){g.lv='';const iv=setInterval(async()=>{if(GM!==g){clearInterval(iv);return}if(Date.now()-(g.li||0)<1200)return;const v=await fj('gm/'+code+'/i');if(GM!==g||typeof v!=='string'||v===g.lv)return;g.lv=v;const a=v.split(',').map(Number);g.in[1]={x:a[0],y:a[1],p:a[2],s:a[3],w:a[4],q:a[5]||.6,r:a[6]||0,t:a[7]||0};g.li=Date.now();g.hum[1]=true},800)}};
+ if(mode==='guest'){g.b.tx=g.b.x;g.b.ty=g.b.y;const iv=setInterval(async()=>{if(GM!==g){clearInterval(iv);return}if(Date.now()-(g.lastPk||0)<1200||g.pb)return;g.pb=1;let v;try{v=await fj('gm/'+code+'/s')}finally{g.pb=0}if(GM===g&&typeof v==='string')gapply(v)},800)}
+ if(mode==='host'){g.lv='';const iv=setInterval(async()=>{if(GM!==g){clearInterval(iv);return}if(Date.now()-(g.li||0)<1200||g.pb)return;g.pb=1;let v;try{v=await fj('gm/'+code+'/i')}finally{g.pb=0}if(GM!==g||typeof v!=='string'||v===g.lv)return;g.lv=v;const a=v.split(',').map(Number);g.in[1]={x:a[0],y:a[1],p:a[2],s:a[3],w:a[4],q:a[5]||.6,r:a[6]||0,t:a[7]||0};g.li=Date.now();g.hum[1]=true},800)}};
 setInterval(()=>{const g=GM,o=$('cdn');if(!g){o.style.display='none';return}if(g.mode==='guest'&&!g.got){o.style.display='flex';o.style.fontSize='56px';o.textContent='⏳ بيتجهز...';return}if(g.mode==='guest'&&!g.cdEnd)g.cdEnd=performance.now()+3300;const r=(g.cdEnd||0)-performance.now();
  if(r>0){o.style.display='flex';o.style.fontSize='130px';o.textContent=Math.ceil(r/1100)}else if(r>-700&&g.cdEnd){o.style.display='flex';o.style.fontSize='72px';o.textContent='يلا! ⚽'}else o.style.display='none'},100);
 /* دخول الغرفة */
@@ -2401,7 +2401,7 @@ let fr=0,lt=performance.now(),low=0;
 /* الشاشة ما تنطفيش أثناء الماتش */
 let wl=null;const lock=async()=>{try{if(navigator.wakeLock&&GM&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lock()});
-const gs=gStart;gStart=function(){window.HWL=0;low=0;const r=gs.apply(this,arguments);lock();return r};
+const gs=gStart;gStart=function(){if(GM&&!GM.fin&&GM.mode===arguments[0]&&GM.code===arguments[1]&&performance.now()-(GM.t00||0)<20000)return;window.HWL=0;low=0;const r=gs.apply(this,arguments);if(GM)GM.t00=performance.now();lock();return r};
 const gq=gquit;gquit=function(){try{wl&&wl.release();wl=null}catch(e){}return gq.apply(this,arguments)};
 }catch(e){console.error('hw-fit2',e)}})();
 </script>
