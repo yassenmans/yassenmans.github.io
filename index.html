@@ -520,12 +520,12 @@ function place(i,id){const sl=F[S.fm],pl=me().players,p=pl.find(x=>x.id===id);if
  const j=S.lineup.indexOf(id),old=S.lineup[i],op=pl.find(x=>x.id===old);
  if(j>-1&&j!==i&&op&&(op.pos==='GK')!==(sl[j]==='GK'))return toast('التبديل ده هيحط لاعب في غير مركزه');
  if(j>-1&&j!==i)S.lineup[j]=old;S.lineup[i]=id;selB=null;sheetI=null;renderSheet();save();hub()}
-function train(id,mt){const p=me().players.find(x=>x.id===id);if(!p)return;const k=Math.round((p.r-40)*18);
+function train(id,mt){const p=me().players.find(x=>x.id===id);if(!p)return;if(p.r>=(p.cap||95))return toast('وصل للحد الأقصى');const k=Math.round((p.r-40)*18);
  if(mt){if(S.mt<10)return toast('محتاج 10 ماتشات');S.mt-=10}else{if(S.coins<k)return toast('مفيش كوينات كفاية للتدريب');S.coins-=k}p.r++;S.ms.trains++;save();toast(p.n+' بقى '+p.r);hub();renderSheet()}
 function renderSheet(){const sh=$('sheet');if(sheetI===null){sh.className='';sh.innerHTML='';return}
  sh.className='on';const pos=F[S.fm][sheetI],c=me(),cur=myXI()[sheetI],inX=new Set(S.lineup),list=c.players.filter(p=>(p.pos==='GK')===(pos==='GK')).sort((a,b)=>(b.pos===pos)-(a.pos===pos)||b.r-a.r);
  sh.innerHTML=`<div class="panel"><div class="top"><b>${PN[pos]}</b><button data-close>إغلاق</button></div>`+
- (cur?`<div class="card top"><div class="pl">${av(cur,c.c1,52)}<div><b>${cur.n}</b><small>القوة ${cur.r} | ${cur.nat} | قيمته ${price(cur)} | ⚽${cur.g||0} | ${cur.ap||0} ماتش | لياقة ${cur.fit??100}%</small></div></div><button class="dark" data-tr="${cur.id}" ${cur.r<95?'':'disabled'}>درّب 🪙${Math.round((cur.r-40)*18)}</button><button data-trm="${cur.id}" ${cur.r<95?'':'disabled'}>⚡10</button></div>`:'')+
+ (cur?`<div class="card top"><div class="pl">${av(cur,c.c1,52)}<div><b>${cur.n}</b><small>القوة ${cur.r} | ${cur.nat} | قيمته ${price(cur)} | ⚽${cur.g||0} | ${cur.ap||0} ماتش | لياقة ${cur.fit??100}%</small></div></div><button class="dark" data-tr="${cur.id}" ${cur.r<(cur.cap||95)?'':'disabled'}>درّب 🪙${Math.round((cur.r-40)*18)}</button><button data-trm="${cur.id}" ${cur.r<(cur.cap||95)?'':'disabled'}>⚡10</button></div>`:'')+
  `<h2>أي لاعب ميدان يلعب أي مكان (برا مركزه بيضعف 18%)</h2>`+list.map(p=>`<button class="opt ${cur&&p.id===cur.id?'cur':''}" data-pick="${p.id}" ${avail(p)?'':'disabled'}>${av(p,c.c1,40)}<span><b>${p.n}</b><small>${p.r}${p.form>0?' ↑':p.form<0?' ↓':''} - ${p.nat} - ${cur&&p.id===cur.id?'في المركز ده':inX.has(p.id)?'في التشكيلة (هيتبدل مكانه)':'على الدكة'}${avail(p)?'':' - غايب'}</small></span></button>`).join('')+'</div>'}
 $('sheet').onclick=e=>{const sh=$('sheet');if(e.target===sh||e.target.closest('[data-close]')){sheetI=null;return renderSheet()}
  const t=e.target.closest('[data-tr]'),b=e.target.closest('[data-pick]');const tm=e.target.closest('[data-trm]');if(tm&&tm.dataset.trm)return train(tm.dataset.trm,1);if(t&&t.dataset.tr)train(t.dataset.tr);else if(b&&!b.disabled)place(sheetI,b.dataset.pick)};
@@ -745,7 +745,7 @@ function finish(){if(X.done)return;X.done=1;whistle();clearInterval(timer);X.ove
  X.played.forEach(id=>{const p=m.players.find(q=>q.id===id);if(!p)return;const s=X.s[id]||{g:0,a:0,sv:0,yc:0,rc:0},back=p.pos==='GK'||p.pos==='DEF';
   let r=6+s.g*1.1+s.a*.7+s.sv*.25+(cs0&&back?.6:0)-s.yc*.3-s.rc*1.5+(w?.3:l?-.3:0)+(Math.random()-.5)*.9;r=Math.round(cl(r,3,10)*10)/10;
   rows.push({id,n:p.n,pos:p.pos,r,g:s.g,a:s.a,sv:s.sv,e:0});p.g=(p.g||0)+s.g;p.a=(p.a||0)+s.a;p.ap=(p.ap||0)+1;
-  p.form=Math.round(cl((p.form||0)*.5+(r-6.5)*.8,-3,3)*10)/10;p.v=cl((p.v||1)*(1+(r-6.5)*.04),.6,3);if(r>=8.3&&Math.random()<.3&&p.r<99){p.r++;alerts.push({k:'good',t:`📈 ${p.n} اتطور وبقى ${p.r}`})}
+  p.form=Math.round(cl((p.form||0)*.5+(r-6.5)*.8,-3,3)*10)/10;p.v=cl((p.v||1)*(1+(r-6.5)*.04),.6,3);if(r>=8.3&&Math.random()<.3&&p.r<(p.cap||99)){p.r++;alerts.push({k:'good',t:`📈 ${p.n} اتطور وبقى ${p.r}`})}
   if(s.rc){p.sus=2;alerts.push({k:'bad',t:`🟥 ${p.n} موقوف ${p.sus} ماتش`,id})}
   else if(Math.random()<.05*(p.fit<60?2.2:1)*(1-.12*(S.med-1))){p.inj=Math.max(1,1+rnd(3)-(S.med>=3?1:0));alerts.push({k:'bad',t:`🚑 إصابة: ${p.n} هيغيب ${p.inj} ماتش`,id})}});
  rows.sort((x,y)=>y.r-x.r);const best=rows[0],motm=best&&best.r>=7.5?best:null;
@@ -1913,7 +1913,7 @@ const ggoal0=ggoal;ggoal=function(s){const g=GM,kc=g&&g.b.kc,sty=g&&g.sty;ggoal0
  let sc=st?st.p:kc&&kc.t===s&&kc.k?kc:null;if(!sc){let bd=1e9;for(const p of g.p)if(p.t===s&&p.k){const dd=Math.abs(p.x-gx);if(dd<bd){bd=dd;sc=p}}}if(!sc)return;
  b.x=gx+(s?-5:5);b.y=GY;b.z=8;g.cx=sc.x;g.celSc=sc;g.celDone=0;g.cel=null;g.sty=null;gboom(g);const hu=s===g.me;
  if(st&&hu){const B=GBON[st.k];S.coins+=B[1];save();gpop(sc.x,sc.y,95,B[0]+' +🪙'+B[1],'#86efac')}
- if(hu){g.fr=4.6;sc.mv={k:'cheer',t:0,T:9};gcelShow(sc)}else gcelStart(sc,GCEL[(Math.random()*5)|0][0],false)};
+ if(hu){g.fr=4.6;sc.mv={k:'cheer',t:0,T:9};gcelShow(sc)}else{if(g.mode==='host'&&g.hum&&g.hum[s]){g.fr=4.6;sc.mv={k:'cheer',t:0,T:9}}gcelStart(sc,GCEL[(Math.random()*GCEL.length)|0][0],false)}};
 const gko1=gko;gko=function(){const g=GM;if(g){g.sp=null;g.p.forEach(p=>{p.mv=null;p.go=null;p._bk=false});g.celSc=null;gcelHide()}gko1()};
 const gshot1=gshot;gshot=function(c,I,q){const g=GM,b=g.b,had=b.o===c;gshot1(c,I,q);if(!had||g.cut||b.o||b.kc!==c)return;q=q||.6;
  if(q>.55){gfxAdd('ring',c.x+c.fx*12,c.y,6);gdust(c.x,c.y,6+q*8,100+q*80);g.sh=Math.max(g.sh||0,q>.8?.3:.14)}};
@@ -2683,6 +2683,142 @@ const fix=()=>{try{const s=(pj.offsetWidth||140)/140;if(typeof GJX==='number'&&(
 const mv=pj.onpointermove,dn=pj.onpointerdown;
 pj.onpointerdown=e=>{dn&&dn(e);fix()};pj.onpointermove=e=>{mv&&mv(e);fix()};
 }catch(e){console.error('ui2',e)}})();
+</script>
+<script id="hw-v12">
+(function(){try{
+/* ===== 1) إصلاح: احتفال الجون عند الصاحب (guest) ===== */
+{const gl=gloop;gloop=function(t){try{const g=GM;if(g&&g.mode==='guest'&&g.p&&!g.paused){const dt=Math.min(.1,g.dtv||.016);g.p.forEach(p=>{const m=p.mv;if(m){m.t+=dt;if(m.t>=m.T+2)p.mv=null}})}}catch(e){}return gl.call(this,t)}}
+/* ===== 2) احتفال SIUUU بتاع كريستيانو ===== */
+if(!GCEL.some(x=>x[0]==='siu'))GCEL.push(['siu','🕺','SIUUU (رونالدو)',15]);
+const gcs=gcelStart;
+gcelStart=function(sc,id,hu){
+ if(id!=='siu')return gcs.apply(this,arguments);
+ const g=GM;if(!g||g.celDone)return;g.celDone=1;try{gcelHide()}catch(e){}
+ const row=GCEL.find(x=>x[0]==='siu'),s=sc.t,d=sc.fx,T=3.4;
+ try{const mates=g.p.filter(p=>p.t===s&&p!==sc&&p.k).sort((a,b)=>Math.hypot(a.x-sc.x,a.y-sc.y)-Math.hypot(b.x-sc.x,b.y-sc.y));
+  mates.slice(0,3).forEach((p,i)=>{const gx=cl(sc.x+d*(26+i*20)*(i%2?-1:1)+d*40,6,FL-6),gy=cl(sc.y+(i-1)*22,6,GWD-6);p.mv={k:'cheer',t:0,T:T,w:Math.min(1.4,Math.hypot(gx-p.x,gy-p.y)/230+.1),go:{x:gx,y:gy},fx:-d}});
+  sc.mv={k:'siu',t:0,T:T,dx:d*70,dur:.9,ez:1}}catch(e){}
+ g.fr=Math.max(g.fr,T+.5);g.cel={t:0,n:sc.n,s:row[2]};g.celSc=sc;
+ try{gpop(sc.x,sc.y,95,'SIUUUUU! 🕺','#fde047');g.sh=Math.max(g.sh||0,.5)}catch(e){}
+ try{if(window.speechSynthesis&&S.sound!==false){const u=new SpeechSynthesisUtterance('Siiiu');u.lang='es-ES';u.rate=.8;u.pitch=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}
+ try{if(hu&&s===g.me){S.coins+=row[3];g.skR=(g.skR||0)+row[3];save();gpop(sc.x,sc.y,80,row[1]+' '+row[2]+' +🪙'+row[3])}}catch(e){}
+};
+{const gc2=gcelStart;gcelStart=function(sc,id,hu){const g=GM,was=g&&g.celDone;const r=gc2.apply(this,arguments);try{if(g&&g.mode!=='guest'&&!was&&g.celDone&&id==='siu'){g.cs={q:(g.cs?g.cs.q:0)+1,i:GCEL.findIndex(x=>x[0]==='siu'),p:g.p.indexOf(sc)}}}catch(e){}return r}}
+const dplS=dpl;
+dpl=function(c,p,col,gkc,cur){const m=p.mv;if(!m||m.k!=='siu')return dplS.apply(this,arguments);
+ const a=Math.min(1,m.t/m.T),sv={k:m.k,t:m.t,T:m.T,w:m.w};let lift=0;
+ if(a<.4){const b=a/.4;m.k='spin';m.w=0;m.T=1;m.t=b*.5;lift=Math.sin(b*Math.PI)*34}else{m.k='plane';m.w=0;m.T=1;m.t=.5}
+ c.save();if(lift)c.translate(0,-lift*1.4);
+ try{return dplS.call(this,c,p,col,gkc,cur)}finally{c.restore();m.k=sv.k;m.t=sv.t;m.T=sv.T;m.w=sv.w}};
+
+/* ===== 3) رفع حد التطوير للكروت الأسطورية + طاقة أعلى ===== */
+const gan=ganim;ganim=function(p,dt){gan.apply(this,arguments);try{if(p.stm>1&&GM&&GM.mode!=='guest'&&p.en<100)p.en=Math.min(100,p.en+(p.stm-1)*9*dt)}catch(e){}};
+
+/* ===== 4) كريستيانو بكروت المواسم + حراس مرمى ===== */
+const R=[['Cristiano Ronaldo (Sporting 2003)','رونالدو سبورتينج 2003',74,'Portugal',106,1.15],
+['Cristiano Ronaldo (Man Utd 2004)','رونالدو مان يونايتد 2004',82,'Portugal',110,1.2],
+['Cristiano Ronaldo (Man Utd 2008)','رونالدو 2008 الكرة الذهبية',96,'Portugal',119,1.45],
+['Cristiano Ronaldo (Real Madrid 2012)','رونالدو ريال مدريد 2012',97,'Portugal',120,1.5],
+['Cristiano Ronaldo (Real Madrid 2014)','رونالدو ريال مدريد 2014',98,'Portugal',121,1.55],
+['Cristiano Ronaldo (Euro 2016)','رونالدو يورو 2016',94,'Portugal',117,1.35],
+['Cristiano Ronaldo (Real Madrid 2017)','رونالدو ريال مدريد 2017',97,'Portugal',120,1.45],
+['Cristiano Ronaldo (Juventus 2019)','رونالدو يوفنتوس 2019',90,'Portugal',112,1.25],
+['Cristiano Ronaldo (Man Utd 2022)','رونالدو مان يونايتد 2022',85,'Portugal',108,1.1],
+['Cristiano Ronaldo (Al Nassr 2024)','رونالدو النصر 2024',89,'Portugal',112,1.15]].map(x=>({n:x[0],ar:x[1],pos:'ATT',r:x[2],nat:x[3],cap:x[4],stm:x[5],base:'Cristiano Ronaldo'}));
+const GK=`Gianluigi Buffon|جانلويجي بوفون|88|Italy
+Gianluigi Buffon (Juventus 2006)|بوفون 2006|95|Italy|121|1.4|Gianluigi Buffon
+Iker Casillas|إيكر كاسياس|90|Spain
+Iker Casillas (World Cup 2010)|كاسياس 2010|96|Spain|120|1.4|Iker Casillas
+Manuel Neuer (Bayern 2014)|نوير 2014|96|Germany|121|1.4|Manuel Neuer
+Thibaut Courtois (Madrid 2022)|كورتوا 2022|95|Belgium|120|1.4|Thibaut Courtois
+Oliver Kahn||92|Germany
+Oliver Kahn (World Cup 2002)||96|Germany|120|1.4|Oliver Kahn
+Peter Schmeichel||90|Denmark
+Peter Schmeichel (Treble 1999)||95|Denmark|120|1.4|Peter Schmeichel
+Edwin van der Sar||90|Netherlands
+Petr Cech||90|Czech Republic
+Petr Cech (Chelsea 2005)||95|Czech Republic|120|1.4|Petr Cech
+Lev Yashin|ليف ياشين|94|Russia|120|1.3
+Gordon Banks||90|England
+Dino Zoff||90|Italy
+Jan Oblak||89|Slovenia
+Jan Oblak (Atletico 2016)||94|Slovenia|118|1.35|Jan Oblak
+Marc-Andre ter Stegen||88|Germany
+Ederson||87|Brazil
+Emiliano Martinez||88|Argentina
+Keylor Navas||86|Costa Rica
+Hugo Lloris||85|France
+David de Gea||86|Spain
+David de Gea (Man Utd 2014)||93|Spain|116|1.3|David de Gea
+Samir Handanovic||84|Slovenia
+Kasper Schmeichel||82|Denmark
+Jordan Pickford||84|England
+Mike Maignan||87|France
+Diogo Costa||85|Portugal
+Unai Simon||84|Spain
+Gregor Kobel||86|Switzerland
+Alex Meret||80|Italy
+Claudio Bravo||80|Chile
+Victor Valdes||87|Spain
+Pepe Reina||84|Spain
+Fabien Barthez||86|France
+Gianluca Pagliuca||85|Italy
+Angelo Peruzzi||85|Italy
+Rui Patricio||83|Portugal
+Andre Onana||82|Cameroon
+Edouard Mendy||83|Senegal
+Bart Verbruggen||80|Netherlands
+Lukas Hradecky||82|Finland
+Guglielmo Vicario||82|Italy
+Alphonse Areola||81|France
+Nick Pope||80|England
+Aaron Ramsdale||80|England
+Dean Henderson||78|England
+Matz Sels||79|Belgium
+Brice Samba||78|France
+Peter Gulacsi||80|Hungary
+Kevin Trapp||80|Germany
+Oliver Baumann||82|Germany
+Alexander Nubel||80|Germany
+Koen Casteels||81|Belgium
+Mark Flekken||80|Netherlands
+Bernd Leno||82|Germany
+Anthony Lopes||78|Portugal
+Kamil Grabara||78|Poland
+Salvatore Sirigu||78|Italy
+Pau Lopez||78|Spain
+Dominik Livakovic||82|Croatia
+Sergio Romero||79|Argentina
+Joe Hart||80|England
+Fraser Forster||78|England
+Tim Krul||77|Netherlands
+Maarten Stekelenburg||78|Netherlands
+Jens Lehmann||87|Germany
+Rene Higuita||82|Colombia
+Jorge Campos||80|Mexico
+Rogerio Ceni||85|Brazil
+Julio Cesar||87|Brazil
+Dida||85|Brazil
+Claudio Taffarel||86|Brazil
+Sepp Maier||90|Germany
+Toni Schumacher||88|Germany
+Pat Jennings||88|Northern Ireland
+Ricardo Zamora||90|Spain
+Jose Luis Chilavert||86|Paraguay
+Manuel Almunia||78|Spain
+Wojciech Szczesny (Juventus 2018)||84|Poland`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],ar:a[1]||'',pos:'GK',r:+a[2],nat:a[3],cap:a[4]?+a[4]:(+a[2]>=92?120:+a[2]>=88?116:+a[2]>=84?108:100),stm:a[5]?+a[5]:1,base:a[6]||a[0]}});
+const ALL=R.concat(GK);
+function addStars(){try{if(!S||!S.xc)return;const have=new Set();S.clubs.concat([S.xc]).forEach(c=>(c.players||[]).forEach(p=>have.add(nrm(p.n))));let ch=0;
+ ALL.forEach(x=>{if(have.has(nrm(x.n)))return;S.xc.players.push({id:'k'+hs(x.n),n:x.n,ar:x.ar,pos:x.pos,r:x.r,nat:x.nat,cap:x.cap,stm:x.stm,v:1});ch=1});
+ S.clubs.concat([S.xc]).forEach(c=>(c.players||[]).forEach(p=>{const x=ALL.find(y=>y.n===p.n);if(x){if(!p.cap)p.cap=x.cap;if(!p.stm)p.stm=x.stm}}));if(ch)save()}catch(e){console.error(e)}}
+const mg=migrate;migrate=function(){mg();addStars()};addStars();
+/* صور: الكروت بتاخد صورة اللاعب الأصلي */
+const base={};ALL.forEach(x=>{base[x.n]=x.base});
+setInterval(()=>{try{const mine=new Set();Object.keys(base).forEach(n=>{if(base[n]!==n)asked.add(n)});
+ Object.keys(base).forEach(n=>{const b=base[n];if(b!==n){if(!PH[n]&&PH[b])PH[n]=PH[b]}else if(!PH[n]&&!asked.has(n))want(n)});batch();savePH()}catch(e){}},4000);
+/* ===== حد التطوير ===== */
+const tr0=train;train=function(id,mt){try{const p=me().players.find(x=>x.id===id);if(p&&p.r>=(p.cap||95))return toast('وصل لأقصى تقييم ('+(p.cap||95)+')')}catch(e){}return tr0.apply(this,arguments)};
+}catch(e){console.error('hw-v12',e)}})();
 </script>
 </body>
 </html>
