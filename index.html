@@ -2621,5 +2621,58 @@ try{const g1=gloop;gloop=function(){fixIn();const r=g1.apply(this,arguments);try
 if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
 })();
 </script>
+<style id="hw-ui2">
+/* ===== واجهة الماتش v2: ترتيب الصورة، من غير تداخل، بتكبر مع الشاشة ===== */
+#s-pl{--u:clamp(50px,15vmin,136px)}
+#pw #gbs,#pw #gsk{position:absolute!important;display:block;width:0!important;height:0!important;left:auto!important;top:auto!important;right:max(14px,env(safe-area-inset-right))!important;bottom:max(12px,env(safe-area-inset-bottom))!important;transform:none!important;gap:0!important;padding:0!important;margin:0!important;z-index:5}
+#pw #gbs>span{display:none!important}
+#pw .gb{position:absolute!important;margin:0!important;padding:0!important;grid-area:auto!important;border-radius:50%!important;
+ width:calc(var(--u)*.95)!important;height:calc(var(--u)*.95)!important;font-size:calc(var(--u)*.15)!important;
+ border:calc(var(--u)*.035) solid rgba(255,255,255,.75)!important;
+ box-shadow:0 calc(var(--u)*.08) calc(var(--u)*.22) #000b,inset 0 calc(var(--u)*.07) calc(var(--u)*.14) #fff8,inset 0 calc(var(--u)*-.16) calc(var(--u)*.22) #0007!important;
+ letter-spacing:0;gap:calc(var(--u)*.02)!important}
+#pw .gb::before{content:"";position:absolute;left:14%;right:14%;top:5%;height:36%;border-radius:50%;background:linear-gradient(#ffffffa8,#fff0);pointer-events:none}
+#pw .gb i{font-size:calc(var(--u)*.36)!important}
+#pw .gb.on{transform:scale(.9)!important}
+#pw #bs{width:calc(var(--u)*1.5)!important;height:calc(var(--u)*1.5)!important;right:calc(var(--u)*1.17)!important;bottom:0!important;font-size:calc(var(--u)*.21)!important}
+#pw #bs i{font-size:calc(var(--u)*.55)!important}
+#pw #br{width:calc(var(--u)*1.05)!important;height:calc(var(--u)*1.05)!important;right:0!important;bottom:0!important}
+#pw #bw{width:calc(var(--u)*.9)!important;height:calc(var(--u)*.9)!important;right:calc(var(--u)*2.79)!important;bottom:0!important;font-size:calc(var(--u)*.14)!important}
+#pw #bp{right:calc(var(--u)*1.445)!important;bottom:calc(var(--u)*1.62)!important}
+#pw #bt{right:calc(var(--u)*.05)!important;bottom:calc(var(--u)*1.17)!important}
+#pw #gsk .gb{width:calc(var(--u)*.78)!important;height:calc(var(--u)*.78)!important;bottom:calc(var(--u)*2.72)!important;font-size:calc(var(--u)*.125)!important}
+#pw #gsk .gb i{font-size:calc(var(--u)*.3)!important}
+#pw #sk3{right:calc(var(--u)*.1)!important}
+#pw #sk2{right:calc(var(--u)*.98)!important}
+#pw #sk4{right:calc(var(--u)*1.86)!important}
+#pw #sk1{right:calc(var(--u)*2.74)!important}
+#pw #pj{width:calc(var(--u)*2.6)!important;height:calc(var(--u)*2.6)!important;left:max(22px,env(safe-area-inset-left))!important;bottom:max(14px,env(safe-area-inset-bottom))!important;transform:none!important}
+#pw #pk{width:38.6%!important;height:38.6%!important;left:30.7%!important;top:30.7%!important}
+#pw #gcel{left:calc(var(--u)*2.6 + 44px)!important;right:calc(var(--u)*3.8 + 20px)!important;bottom:8px!important}
+#pw #bx{transform:none!important;font-size:calc(var(--u)*.2)!important;padding:calc(var(--u)*.06) calc(var(--u)*.2)!important;border-radius:calc(var(--u)*.2)!important;border:0;background:#000a!important;color:#fff!important}
+#pw #bpz{transform:translateX(-50%)!important;font-size:calc(var(--u)*.28)!important;padding:calc(var(--u)*.04) calc(var(--u)*.3)!important}
+#pw #camb{font-size:calc(var(--u)*.17)!important;padding:calc(var(--u)*.06) calc(var(--u)*.16)!important;border-radius:calc(var(--u)*.2)!important;top:calc(var(--u)*.75)!important}
+/* ===== قائمة تجهيز الماتش ===== */
+#modal .panel{background:linear-gradient(180deg,var(--card),var(--bg));border-top:3px solid var(--sign);max-width:560px;max-height:88vh}
+#modal .panel .top b{font-size:19px}
+#modal #gsum{background:linear-gradient(135deg,#0f5a37,#0b3d27);color:#fff;border-radius:14px;padding:10px;font-size:14px;line-height:1.7}
+#modal .panel small{display:block;font-weight:800;font-size:13px;color:var(--ink);margin:10px 2px 4px}
+#modal .chg{background:var(--card);border-radius:14px;padding:8px;margin:0 0 6px;box-shadow:var(--sh);gap:7px}
+#modal .chp{min-height:40px!important;padding:8px 13px!important;font-size:14px!important;border-radius:12px!important}
+#modal .chp.on{background:linear-gradient(135deg,#ffd23d,#f5a800)!important;color:#1b2420!important;box-shadow:0 3px 10px #f5a80066!important}
+#modal div[style*="max-height:46vh"]{max-height:50vh!important;padding:2px}
+#modal #g1,#modal #g3{padding:13px;font-size:16px;border-radius:14px}
+#modal #g1{background:linear-gradient(135deg,#ffd23d,#f5a800);color:#1b2420}
+#modal #g3{background:var(--card);box-shadow:var(--sh)}
+#modal #gc{text-align:center;letter-spacing:6px;font-weight:800;font-size:18px;text-transform:uppercase}
+</style>
+<script id="hw-ui2-js">
+(()=>{try{
+const pj=document.getElementById('pj'),pk=document.getElementById('pk');if(!pj||!pk)return;
+const fix=()=>{try{const s=(pj.offsetWidth||140)/140;if(typeof GJX==='number'&&(GJX||GJY))pk.style.transform=`translate(${GJX*46*s}px,${GJY*46*s}px)`}catch(e){}};
+const mv=pj.onpointermove,dn=pj.onpointerdown;
+pj.onpointerdown=e=>{dn&&dn(e);fix()};pj.onpointermove=e=>{mv&&mv(e);fix()};
+}catch(e){console.error('ui2',e)}})();
+</script>
 </body>
 </html>
