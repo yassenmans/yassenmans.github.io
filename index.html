@@ -2599,6 +2599,15 @@ function sanit(){try{const g=GM;if(!g||!g.p)return;const b=g.b;
  for(const k of['x','y','z','vx','vy','vz'])if(typeof b[k]==='number'&&!isFinite(b[k])){add('NAN-FIX','الكورة فيها NaN في '+k);b[k]=k==='x'?FL/2:k==='y'?GY:0}
 }catch(e){}}
 try{const s0=gstep;gstep=function(){sanit();const r=s0.apply(this,arguments);sanit();return r}}catch(e){}
+let trN=0;const nf=v=>typeof v==='number'&&!isFinite(v);
+function trc(name,get,set,chk){try{const f=get();if(typeof f!=='function')return;set(function(){try{if(trN<8&&chk.apply(null,arguments)){trN++;const A=Array.prototype.map.call(arguments,a=>typeof a==='number'?String(a):(a&&typeof a==='object'?(a.n?a.n+'('+a.x+','+a.y+')':'obj'):String(a))).join(' | ');add('TRACE-'+name,name+' args: '+A+'\n'+String(new Error().stack).split('\n').slice(2,9).join('\n'))}}catch(e){}return f.apply(this,arguments)})}catch(e){}}
+trc('gmv',()=>gmv,f=>{gmv=f},(p,dx,dy,sp,dt)=>nf(dx)||nf(dy)||nf(sp)||nf(dt)||nf(p.x)||nf(p.y));
+trc('gk',()=>gk,f=>{gk=f},(c,dx,dy,sp,z)=>nf(dx)||nf(dy)||nf(sp)||nf(z)||nf(c.x));
+trc('gai',()=>gai,f=>{gai=f},(p)=>{const g=GM;return nf(p.hx)||nf(p.hy)||nf(p.r)||nf(g.b.x)||nf(g.b.y)||(g.tac&&nf(g.tac[p.t]))||(g.bst&&g.bst[p.t]>0&&nf(g.bf[p.t]))||(g.wx&&(nf(g.wx.sp)||nf(g.wx.df)))||(g.mode==='bot'&&p.t&&g.wx&&g.wx.df===undefined)});
+trc('gtake',()=>gtake,f=>{gtake=f},(q)=>!q||nf(q.x)||nf(q.y));
+trc('gfall',()=>gfall,f=>{gfall=f},(o,q)=>(o&&(nf(o.x)||nf(o.y)))||(q&&(nf(q.x)||nf(q.y))));
+trc('gfoul',()=>gfoul,f=>{gfoul=f},(q,o)=>nf(q.x)||nf(q.y)||nf(o.x)||nf(o.y));
+trc('gpass',()=>gpass,f=>{gpass=f},(c)=>nf(c.x)||nf(c.y));
 let cnt=0,zero=0,zl=0;
 try{const d0=dpl;dpl=function(){cnt++;return d0.apply(this,arguments)}}catch(e){}
 try{const gd0=gdraw;gdraw=function(){try{const c=document.getElementById('pc').getContext('2d');for(let i=0;i<40;i++)c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.filter='none'}catch(e){}
