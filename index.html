@@ -2479,8 +2479,8 @@ try{const gl0=gloop;gloop=function(t){
   if(en>=3){en=0;try{hardReset()}catch(_){}}
   if(G())requestAnimationFrame(gloop);
  }}}catch(e){}
-try{const a0=ganim;ganim=function(p){try{return a0.apply(this,arguments)}catch(e){try{p.mv=null;p.go=null;p._bk=false}catch(_){}}}}catch(e){}
-try{const d0=dpl;dpl=function(c){let ok=0;try{c.save();ok=1}catch(_){}try{return d0.apply(this,arguments)}catch(e){try{arguments[1].mv=null;arguments[1]._bk=false}catch(_){}}finally{if(ok)try{c.restore()}catch(_){}}}}catch(e){}
+try{const a0=ganim;ganim=function(p){try{return a0.apply(this,arguments)}catch(e){try{window.hwLog&&hwLog('DRAW-ERR',(e&&e.stack?String(e.stack).split('\n').slice(0,4).join('\n'):String(e)))}catch(_){}try{p.mv=null;p.go=null;p._bk=false}catch(_){}}}}catch(e){}
+try{const d0=dpl;dpl=function(c){let ok=0;try{c.save();ok=1}catch(_){}try{return d0.apply(this,arguments)}catch(e){try{window.hwLog&&hwLog('DRAW-ERR',(e&&e.stack?String(e.stack).split('\n').slice(0,4).join('\n'):String(e)))}catch(_){}try{arguments[1].mv=null;arguments[1]._bk=false}catch(_){}}finally{if(ok)try{c.restore()}catch(_){}}}}catch(e){}
 /* 2) watchdog: if the "goal" freeze lasts too long, force kick-off */
 let since=0;
 setInterval(()=>{try{const g=G();if(!g||g.paused||g.over||g.cut){since=0;return}
@@ -2592,7 +2592,7 @@ setInterval(()=>{try{const g=(typeof GM!=='undefined')?GM:null;if(!g||g.over||g.
 }catch(e){}},1000);
 let cnt=0,zero=0,zl=0;
 try{const d0=dpl;dpl=function(){cnt++;return d0.apply(this,arguments)}}catch(e){}
-try{const gd0=gdraw;gdraw=function(){try{const c=document.getElementById('pc').getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.filter='none'}catch(e){}
+try{const gd0=gdraw;gdraw=function(){try{const c=document.getElementById('pc').getContext('2d');for(let i=0;i<40;i++)c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.filter='none'}catch(e){}
  const r=gd0.apply(this,arguments);try{const m=document.getElementById('pc').getContext('2d').getTransform();if(m.a!==1||m.d!==1||m.e!==0||m.f!==0)add('CANVAS','الـtransform مش متصفّر بعد الرسم: '+tf())}catch(e){}return r}}catch(e){}
 try{const g1=gloop;gloop=function(){const r=g1.apply(this,arguments);try{lastDrawn=cnt;const g=GM;if(g&&!g.paused&&!g.cut&&!g.rpl&&!g.over&&!g.st&&cnt===0){if(++zero>90&&!zl){zl=1;add('INVISIBLE','اللاعيبة مش بتتحسم (dpl=0) بقالها 1.5ث من غير ايرور')}}else{zero=0;zl=0}cnt=0}catch(e){}return r}}catch(e){}
 if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
