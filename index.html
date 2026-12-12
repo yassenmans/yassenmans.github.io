@@ -2568,7 +2568,9 @@ function ui(){if(box)return;box=document.createElement('div');box.id='hwcon';box
   try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}}
 function txt(){return 'UA: '+navigator.userAgent.slice(0,120)+'\nSTATE: '+state()+'\n\n'+(L.length?L.join('\n\n'):'(مفيش أخطاء)')}
 function draw(){if(!pre)return;pre.textContent=txt();pre.scrollTop=pre.scrollHeight;badge.textContent=L.length}
-function state(){try{const g=GM;if(!g)return'no GM';const sp=document.getElementById('s-pl');return JSON.stringify({mode:g.mode,fr:+(g.fr||0).toFixed(2),cut:g.cut?{t:+g.cut.t.toFixed(2),goal:!!g.cut.goal,TS:g.cut.TS}:null,cel:g.cel?1:0,celDone:g.celDone,sp:g.sp?1:0,st:g.st?1:0,paused:g.paused?1:0,over:g.over?1:0,tl:Math.round(g.tl),bn:g.bn?g.bn.c:null,rpl:g.rpl?1:0,hwcel:!!document.getElementById('hwcel'),cutting:sp?sp.classList.contains('cutting'):null})}catch(e){return'state err: '+e.message}}
+function state(){try{const g=GM;if(!g)return'no GM';const sp=document.getElementById('s-pl');return JSON.stringify({mode:g.mode,fr:+(g.fr||0).toFixed(2),cut:g.cut?{t:+g.cut.t.toFixed(2),goal:!!g.cut.goal,TS:g.cut.TS}:null,cel:g.cel?1:0,celDone:g.celDone,sp:g.sp?1:0,st:g.st?1:0,paused:g.paused?1:0,over:g.over?1:0,tl:Math.round(g.tl),bn:g.bn?g.bn.c:null,rpl:g.rpl?1:0,hwcel:!!document.getElementById('hwcel'),cutting:sp?sp.classList.contains('cutting'):null,rping:sp?sp.classList.contains('rping'):null,cam:+(+g.cam).toFixed(1),ball:{x:~~g.b.x,y:~~g.b.y,z:~~g.b.z,o:g.b.o?g.b.o.i:null},nan:g.p.filter(q=>!isFinite(q.x)||!isFinite(q.y)).length,p0:{x:~~g.p[0].x,y:~~g.p[0].y},me:g.me,cx:g.cx,drawn:lastDrawn,tf:tf(),pcCss:pcCss()})}catch(e){return'state err: '+e.message}}
+let lastDrawn=-1;function tf(){try{const m=document.getElementById('pc').getContext('2d').getTransform();return[m.a,m.b,m.c,m.d,m.e,m.f].map(v=>+v.toFixed(2)).join(',')}catch(e){return'?'}}
+function pcCss(){try{const e=document.getElementById('pc'),c=getComputedStyle(e);return{o:c.opacity,t:c.transform,f:c.filter,v:c.visibility,d:c.display}}catch(e){return'?'}}
 function fmt(a){return Array.prototype.map.call(a,x=>{if(x instanceof Error)return x.name+': '+x.message+'\n'+String(x.stack||'').split('\n').slice(1,5).join('\n');if(typeof x==='object'){try{return JSON.stringify(x)}catch(e){return String(x)}}return String(x)}).join(' ')}
 function add(kind,msg){try{ui();const k=kind+msg.slice(0,160);if(seen[k]){seen[k].n++;L[seen[k].i]=seen[k].h+' (x'+seen[k].n+')\n'+seen[k].b;draw();return}
  const h='['+new Date().toLocaleTimeString('en-GB')+'] '+kind;const e={i:L.length,n:1,h:h,b:msg+'\n↳ state: '+state()};L.push(h+'\n'+e.b);seen[k]=e;if(L.length>MAX){L.shift();seen={}}
@@ -2588,6 +2590,11 @@ setInterval(()=>{try{const g=(typeof GM!=='undefined')?GM:null;if(!g||g.over||g.
   if(cutN>=3||n-cutAt>(tot+4)*1000){add('FREEZE','مشهد '+(g.cut.goal?'الجون':'التصدي')+' علّق (t='+g.cut.t.toFixed(2)+', stuck='+cutN+'s) — بحاول أكمّل اللعب تلقائي');try{gcutEnd()}catch(e){add('ERROR','gcutEnd فشل: '+fmt([e]));try{g.cut=null;document.getElementById('s-pl').classList.remove('cutting')}catch(_){}}cutN=0;cutAt=0;cutT=null}}
  else{cutT=null;cutN=0;cutAt=0}
 }catch(e){}},1000);
+let cnt=0,zero=0,zl=0;
+try{const d0=dpl;dpl=function(){cnt++;return d0.apply(this,arguments)}}catch(e){}
+try{const gd0=gdraw;gdraw=function(){try{const c=document.getElementById('pc').getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.filter='none'}catch(e){}
+ const r=gd0.apply(this,arguments);try{const m=document.getElementById('pc').getContext('2d').getTransform();if(m.a!==1||m.d!==1||m.e!==0||m.f!==0)add('CANVAS','الـtransform مش متصفّر بعد الرسم: '+tf())}catch(e){}return r}}catch(e){}
+try{const g1=gloop;gloop=function(){const r=g1.apply(this,arguments);try{lastDrawn=cnt;const g=GM;if(g&&!g.paused&&!g.cut&&!g.rpl&&!g.over&&!g.st&&cnt===0){if(++zero>90&&!zl){zl=1;add('INVISIBLE','اللاعيبة مش بتتحسم (dpl=0) بقالها 1.5ث من غير ايرور')}}else{zero=0;zl=0}cnt=0}catch(e){}return r}}catch(e){}
 if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
 })();
 </script>
