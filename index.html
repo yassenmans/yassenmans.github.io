@@ -2547,6 +2547,7 @@ ${hand(92,72,.8,.6,-40,-30)}${hand(708,72,-.8,.6,840,-30)}${hand(92,330,.8,-.6,-
 function showCel(cls,html,cap,T){const g=G(),pw=q('pw');if(!pw)return;clearCel();const o=document.createElement('div');o.id='hwcel';o.className=cls;o.innerHTML=html+(cap?`<div class="cap">${cap}</div>`:'');pw.appendChild(o);const s=q('s-pl');s&&s.classList.add('hwc');
  g.hwTok=(g.hwTok||0)+1;const tok=g.hwTok;setTimeout(()=>{if(G()===g&&g.hwTok===tok){o.classList.add('out');setTimeout(()=>{if(o.parentNode)o.remove();if(G()===g&&g.hwTok===tok&&s)s.classList.remove('hwc')},320)}},Math.max(600,T*1000-300));
  try{navigator.vibrate&&navigator.vibrate(cls==='mad'?[40,40,120,40,120]:[30,30,60])}catch(e){}}
+try{window.hwShowCel=showCel;window.hwLook=look}catch(e){}
 if(!GCEL.some(x=>x[0]==='kabsa'))GCEL.push(['kabsa','🤛','كبسة',12],['mad','👹','جنون العظمة',20]);
 const gcs0=gcelStart;
 gcelStart=function(sc,id,hu){
@@ -2689,18 +2690,88 @@ pj.onpointerdown=e=>{dn&&dn(e);fix()};pj.onpointermove=e=>{mv&&mv(e);fix()};
 /* ===== 1) إصلاح: احتفال الجون عند الصاحب (guest) ===== */
 {const gl=gloop;gloop=function(t){try{const g=GM;if(g&&g.mode==='guest'&&g.p&&!g.paused){const dt=Math.min(.1,g.dtv||.016);g.p.forEach(p=>{const m=p.mv;if(m){m.t+=dt;if(m.t>=m.T+2)p.mv=null}})}}catch(e){}return gl.call(this,t)}}
 /* ===== 2) احتفال SIUUU بتاع كريستيانو ===== */
-if(!GCEL.some(x=>x[0]==='siu'))GCEL.push(['siu','🕺','SIUUU (رونالدو)',15]);
+if(!GCEL.some(x=>x[0]==='siu'))GCEL.unshift(['siu','🕺','SIUUU (رونالدو)',20]);
+
+/* ===== SIUUU سينمائي: أوفرلاي كامل + صوت goal.mp3 ===== */
+(function(){const st=document.createElement('style');st.textContent=`
+#hwcel.siu{background:radial-gradient(ellipse at 50% 62%,#1e293bdd 0,#020617f2 100%);animation:hwfi .2s ease-out}
+#hwcel.siu .shk{position:absolute;inset:0;animation:hwshake .55s 1.45s}
+#hwcel.siu .zm{position:absolute;inset:0;transform-origin:50% 66%;animation:siuZ 3.8s ease-in forwards}
+#hwcel.siu .fl{position:absolute;inset:0;background:#fff;opacity:0;animation:hwflash .55s 1.45s ease-out}
+#hwcel.siu .cap{border-color:#fde047;background:#000c;font-size:17px}
+@keyframes siuZ{0%{transform:scale(1)}38%{transform:scale(1)}48%{transform:scale(1.07)}100%{transform:scale(1.2)}}
+#gcel button:nth-of-type(1){background:linear-gradient(135deg,#f4c20d,#e39b0b)!important;color:#1b2420!important;box-shadow:0 0 16px #fde047aa;font-weight:800}
+`;document.head.appendChild(st)})();
+function hwMixS(h,f){try{let s=String(h).replace('#','');if(s.length===3)s=s.split('').map(x=>x+x).join('');const n=parseInt(s,16),m=v=>Math.max(0,Math.min(255,Math.round(f<1?v*f:v+(255-v)*(f-1))));return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(m).map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){return h}}
+function siuNum(n){return /ronaldo|رونالدو/i.test(n)?7:(hs(n)%29)+1}
+function siuFig(o,back,num,nm){
+ const sk=o.sk,hc=o.hc,jc=o.jc,c2=o.c2,sh=(typeof hwMixS==='function'?hwMixS(sk,.78):sk),sho=(c2&&c2.toLowerCase()!==jc.toLowerCase())?c2:'#f8fafc',sock=jc;
+ const KT='0;.1184;.1579;.1974;.2763;.3816;.4079;.4605;1',D='3.8s';
+ const arm=(x,sg)=>{const A=sg>0?[10,10,26,150,168,100,46,36,36]:[10,10,26,150,168,100,46,36,36].map(v=>-v);
+  return `<g><animateTransform attributeName="transform" type="rotate" values="${A.map(a=>a+' '+x+' 184').join(';')}" keyTimes="${KT}" dur="${D}" fill="freeze"/>
+  <line x1="${x}" y1="184" x2="${x}" y2="216" stroke="${jc}" stroke-width="24" stroke-linecap="round"/><line x1="${x}" y1="212" x2="${x}" y2="262" stroke="${sk}" stroke-width="16" stroke-linecap="round"/><ellipse cx="${x}" cy="270" rx="10" ry="12" fill="${sk}"/></g>`};
+ const leg=(x,sg)=>{const A=[4,4,12,2,-6,-2,18,19,19].map(v=>sg>0?v:-v);
+  return `<g><animateTransform attributeName="transform" type="rotate" values="${A.map(a=>a+' '+x+' 266').join(';')}" keyTimes="${KT}" dur="${D}" fill="freeze"/>
+  <line x1="${x}" y1="268" x2="${x}" y2="312" stroke="${sho}" stroke-width="30" stroke-linecap="round"/><line x1="${x}" y1="308" x2="${x}" y2="324" stroke="${sk}" stroke-width="18" stroke-linecap="round"/><line x1="${x}" y1="320" x2="${x}" y2="338" stroke="${sock}" stroke-width="19" stroke-linecap="round"/><ellipse cx="${x+(sg>0?-4:4)}" cy="345" rx="20" ry="9" fill="#0b0b0b"/><ellipse cx="${x+(sg>0?-6:6)}" cy="342" rx="10" ry="3" fill="#fff3"/></g>`};
+ const head=back?`<ellipse cx="400" cy="128" rx="25" ry="29" fill="${hc}"/><ellipse cx="400" cy="150" rx="17" ry="7" fill="${sk}"/>`:
+ `<ellipse cx="376" cy="130" rx="5" ry="9" fill="${sk}"/><ellipse cx="424" cy="130" rx="5" ry="9" fill="${sk}"/><ellipse cx="400" cy="128" rx="25" ry="29" fill="${sk}"/><path d="M375 122Q372 96 400 94Q430 96 425 122Q420 108 400 106Q380 108 375 122Z" fill="${hc}"/>
+ <path d="M384 119Q390 115 396 119M404 119Q410 115 416 119" stroke="${hc}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="390" cy="126" rx="5" ry="4" fill="#fff"/><ellipse cx="410" cy="126" rx="5" ry="4" fill="#fff"/><circle cx="390" cy="126.5" r="2.4" fill="#17110d"/><circle cx="410" cy="126.5" r="2.4" fill="#17110d"/><path d="M400 128Q397 137 400 139" stroke="${sh}" stroke-width="2" fill="none"/>
+ <ellipse cx="400" cy="147" rx="9" ry="2"  fill="#5a0f1a"><animate attributeName="ry" values="2;2;12;12;3;3" keyTimes="0;.3816;.4079;.62;.7;1" dur="${D}" fill="freeze"/><animate attributeName="rx" values="9;9;12;12;9;9" keyTimes="0;.3816;.4079;.62;.7;1" dur="${D}" fill="freeze"/></ellipse>`;
+ const torso=`<path d="M350 180Q400 166 450 180L442 270Q400 282 358 270Z" fill="${jc}"/><path d="M350 180Q400 166 450 180L447 196Q400 184 353 196Z" fill="#fff2"/>`+
+  (back?`<text x="400" y="222" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="46" fill="${c2}" stroke="#0006" stroke-width="1.5">${num}</text>${nm?`<text x="400" y="196" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="13" letter-spacing="1.5" fill="${c2}">${nm}</text>`:''}`
+  :`<path d="M386 172L400 192L414 172Z" fill="${c2}"/><circle cx="420" cy="206" r="9" fill="${c2}" opacity=".9"/><text x="400" y="248" text-anchor="middle" font-family="Impact,'Arial Black',sans-serif" font-size="22" fill="${c2}" opacity=".85">${num}</text>`);
+ const waist=`<path d="M358 262L442 262L446 292Q400 304 354 292Z" fill="${sho}"/>`;
+ return `${leg(386,1)}${leg(414,-1)}${waist}${torso}<rect x="392" y="150" width="16" height="22" rx="6" fill="${sk}"/>${head}${arm(352,1)}${arm(448,-1)}`}
+function siuSVG(o,num,nm){
+ const R=(a,b)=>a+Math.random()*(b-a),KT='0;.1184;.1579;.1974;.2763;.3816;.4079;.4605;1',D='3.8s';
+ let beams='';[[90,-9],[250,7],[560,-7],[710,9]].forEach(([x,s],i)=>{beams+=`<polygon points="${x-14},0 ${x+14},0 ${x+120*(s>0?1:-1)},330 ${x-120*(s>0?1:-1)},330" fill="#fff" opacity=".07"><animateTransform attributeName="transform" type="rotate" values="${-s} ${x} 0;${s} ${x} 0;${-s} ${x} 0" dur="${3+i*.6}s" repeatCount="indefinite"/></polygon>`});
+ let rays='';for(let i=0;i<20;i++){const a=i*18,b=a+9,p=(r,d)=>`${(400+r*Math.cos(d*Math.PI/180)).toFixed(1)},${(220+r*Math.sin(d*Math.PI/180)).toFixed(1)}`;rays+=`<polygon points="400,220 ${p(520,a)} ${p(520,b)}" fill="#fde047"/>`}
+ let crowd='';for(let i=0;i<70;i++){const x=R(0,800),y=R(268,320),r=R(8,13),c=['#0f172a','#1e293b','#334155','#3b1d2a','#1e3a5f','#4a2f1d'][i%6];crowd+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="${c}"><animate attributeName="cy" values="${y.toFixed(0)};${(y-R(5,12)).toFixed(0)};${y.toFixed(0)}" dur="${R(.35,.7).toFixed(2)}s" begin="${(1.45+R(0,.4)).toFixed(2)}s" repeatCount="indefinite"/></circle>`}
+ let fl='';for(let i=0;i<30;i++)fl+=`<circle cx="${R(10,790).toFixed(0)}" cy="${R(262,322).toFixed(0)}" r="3" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.06;.14;1" dur="${R(.8,1.8).toFixed(2)}s" begin="${R(0,2).toFixed(2)}s" repeatCount="indefinite"/></circle>`;
+ let cf='';for(let i=0;i<46;i++){const x=R(60,740),c=['#f4c20d','#ef4444','#22c55e','#3b82f6','#fff','#f472b6'][i%6];cf+=`<rect x="-3.5" y="-5.5" width="7" height="11" fill="${c}" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.85;1" dur="2.3s" begin="${(1.45+R(0,.6)).toFixed(2)}s" fill="freeze"/><animateTransform attributeName="transform" type="translate" from="${x.toFixed(0)} -20" to="${(x+R(-90,90)).toFixed(0)} 430" dur="${R(1.6,2.4).toFixed(2)}s" begin="${(1.45+R(0,.6)).toFixed(2)}s" fill="freeze"/><animateTransform attributeName="transform" type="rotate" additive="sum" from="0" to="${R(300,900).toFixed(0)}" dur="2s" begin="${(1.45+R(0,.6)).toFixed(2)}s" fill="freeze"/></rect>`}
+ let txt='';'SIUUUUU!'.split('').forEach((ch,i)=>{const b=(1.5+i*.07).toFixed(2),u=ch==='U';txt+=`<g transform="translate(${(400+(i-3.5)*58).toFixed(0)} 96)"><text text-anchor="middle" font-family="Impact,'Arial Black',Cairo,sans-serif" font-weight="900" font-size="84" fill="url(#siuG)" stroke="#7c2d12" stroke-width="6" paint-order="stroke" opacity="0"><animate attributeName="opacity" from="0" to="1" dur=".01s" begin="${b}s" fill="freeze"/><animateTransform attributeName="transform" type="scale" values="0.1;1.5;1" keyTimes="0;.55;1" dur=".28s" begin="${b}s" fill="freeze"/>${u?`<animateTransform attributeName="transform" type="scale" additive="sum" values="1 1;0.94 1.1;1 1" dur=".5s" begin="${(2.1+i*.06).toFixed(2)}s" repeatCount="indefinite"/>`:''}${ch}</text></g>`});
+ const sp=(t,ar)=>`<animate attributeName="rx" values="58;58;64;50;26;58;70;58;58" keyTimes="${KT}" dur="${D}" fill="freeze"/>`;
+ return `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>
+ <linearGradient id="siuG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+ <linearGradient id="siuP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15803d"/><stop offset="1" stop-color="#14532d"/></linearGradient>
+ <radialGradient id="siuH"><stop offset="0" stop-color="#fde047" stop-opacity=".9"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs>
+ <rect width="800" height="400" fill="#050b1a"/>${beams}
+ <g transform="translate(0 0)" opacity="0"><animate attributeName="opacity" values="0;0;.42;.28" keyTimes="0;.3816;.43;1" dur="${D}" fill="freeze"/><g><animateTransform attributeName="transform" type="rotate" from="0 400 220" to="360 400 220" dur="14s" repeatCount="indefinite"/>${rays}</g></g>
+ <circle cx="400" cy="230" r="170" fill="url(#siuH)" opacity="0"><animate attributeName="opacity" values="0;0;.9;.5" keyTimes="0;.3816;.44;1" dur="${D}" fill="freeze"/></circle>
+ <rect y="258" width="800" height="80" fill="#0b1226"/>${crowd}${fl}
+ <rect y="322" width="800" height="16" fill="#b91c1c"/><text y="334" font-family="Cairo,sans-serif" font-weight="800" font-size="11" fill="#fff" opacity=".9">${Array(10).fill('<tspan>حواري العجمي ⚽   ★   </tspan>').join('')}</text>
+ <rect y="338" width="800" height="62" fill="url(#siuP)"/><g opacity=".25">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*100}" y="338" width="50" height="62" fill="#fff"/>`).join('')}</g>
+ <ellipse cx="400" cy="348" rx="58" ry="9" fill="#000" opacity=".55">${sp()}</ellipse>
+ <ellipse cx="400" cy="348" rx="0" ry="0" fill="none" stroke="#fde047" stroke-width="5" opacity="0"><animate attributeName="rx" from="30" to="420" dur=".9s" begin="1.45s" fill="freeze"/><animate attributeName="ry" from="5" to="70" dur=".9s" begin="1.45s" fill="freeze"/><animate attributeName="opacity" values="0;1;0" dur=".9s" begin="1.45s" fill="freeze"/></ellipse>
+ <ellipse cx="400" cy="348" rx="0" ry="0" fill="none" stroke="#fff" stroke-width="3" opacity="0"><animate attributeName="rx" from="30" to="520" dur="1.1s" begin="1.6s" fill="freeze"/><animate attributeName="ry" from="5" to="90" dur="1.1s" begin="1.6s" fill="freeze"/><animate attributeName="opacity" values="0;.9;0" dur="1.1s" begin="1.6s" fill="freeze"/></ellipse>
+ <g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 14;0 -6;0 -112;0 0;0 7;0 0;0 0" keyTimes="${KT}" calcMode="spline" keySplines="0 0 1 1;.4 0 .6 1;.2 .6 .4 1;.2 .6 .4 1;.6 0 .9 .5;.3 0 .5 1;.3 0 .5 1;0 0 1 1" dur="${D}" fill="freeze"/>
+  <g transform="translate(400 0)"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 1;1 1;.04 1;1 1;1 1" keyTimes="0;.1184;.1974;.2368;.2763;.3816;1" dur="${D}" fill="freeze"/><g transform="translate(-400 0)">
+   <g><animate attributeName="opacity" values="1;0;0" keyTimes="0;.2763;1" calcMode="discrete" dur="${D}" fill="freeze"/>${siuFig(o,true,num,nm)}</g>
+   <g opacity="0"><animate attributeName="opacity" values="0;1;1" keyTimes="0;.2763;1" calcMode="discrete" dur="${D}" fill="freeze"/>${siuFig(o,false,num,nm)}</g>
+  </g></g></g></g>
+ ${txt}${cf}
+ <rect width="800" height="400" fill="#000" opacity="0"><animate attributeName="opacity" values=".45;0" dur=".5s" fill="freeze"/></rect></svg>`}
+function siuOverlay(sc,T){
+ if(!window.hwShowCel||!window.hwLook)return;const g=GM,o=window.hwLook(g,sc),raw=String(o.name||'').replace(/\(.*?\)/g,'').trim(),num=siuNum(raw),lat=/^[A-Za-z'.\- ]+$/.test(raw)?raw.split(/\s+/).pop().toUpperCase().slice(0,12):'';
+ const nm=(typeof esc==='function'?esc(raw):raw);
+ window.hwShowCel('siu','<div class="shk"><div class="zm">'+siuSVG(o,num,lat)+'</div></div><div class="fl"></div>','🕺 SIUUUU · '+nm,T)}
+let SIUSRC=null;
+async function siuSound(){try{if(!S||S.sound===false)return;initAudio();if(!AC)return;try{SIUSRC&&SIUSRC.stop()}catch(e){}
+ const b=await sndLoad('goal');
+ if(b){const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=b;gn.gain.value=1;s.connect(gn).connect(AC.destination);s.start();SIUSRC=s;return}
+ if(window.speechSynthesis){const u=new SpeechSynthesisUtterance('Siiiu');u.lang='es-ES';u.rate=.8;u.pitch=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
 const gcs=gcelStart;
 gcelStart=function(sc,id,hu){
  if(id!=='siu')return gcs.apply(this,arguments);
  const g=GM;if(!g||g.celDone)return;g.celDone=1;try{gcelHide()}catch(e){}
- const row=GCEL.find(x=>x[0]==='siu'),s=sc.t,d=sc.fx,T=3.4;
+ const row=GCEL.find(x=>x[0]==='siu'),s=sc.t,d=sc.fx,T=3.8;
  try{const mates=g.p.filter(p=>p.t===s&&p!==sc&&p.k).sort((a,b)=>Math.hypot(a.x-sc.x,a.y-sc.y)-Math.hypot(b.x-sc.x,b.y-sc.y));
   mates.slice(0,3).forEach((p,i)=>{const gx=cl(sc.x+d*(26+i*20)*(i%2?-1:1)+d*40,6,FL-6),gy=cl(sc.y+(i-1)*22,6,GWD-6);p.mv={k:'cheer',t:0,T:T,w:Math.min(1.4,Math.hypot(gx-p.x,gy-p.y)/230+.1),go:{x:gx,y:gy},fx:-d}});
   sc.mv={k:'siu',t:0,T:T,dx:d*70,dur:.9,ez:1}}catch(e){}
  g.fr=Math.max(g.fr,T+.5);g.cel={t:0,n:sc.n,s:row[2]};g.celSc=sc;
  try{gpop(sc.x,sc.y,95,'SIUUUUU! 🕺','#fde047');g.sh=Math.max(g.sh||0,.5)}catch(e){}
- try{if(window.speechSynthesis&&S.sound!==false){const u=new SpeechSynthesisUtterance('Siiiu');u.lang='es-ES';u.rate=.8;u.pitch=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}
+ try{siuSound()}catch(e){}
+ try{siuOverlay(sc,T)}catch(e){console.error(e)}
  try{if(hu&&s===g.me){S.coins+=row[3];g.skR=(g.skR||0)+row[3];save();gpop(sc.x,sc.y,80,row[1]+' '+row[2]+' +🪙'+row[3])}}catch(e){}
 };
 {const gc2=gcelStart;gcelStart=function(sc,id,hu){const g=GM,was=g&&g.celDone;const r=gc2.apply(this,arguments);try{if(g&&g.mode!=='guest'&&!was&&g.celDone&&id==='siu'){g.cs={q:(g.cs?g.cs.q:0)+1,i:GCEL.findIndex(x=>x[0]==='siu'),p:g.p.indexOf(sc)}}}catch(e){}return r}}
@@ -2807,15 +2878,170 @@ Ricardo Zamora||90|Spain
 Jose Luis Chilavert||86|Paraguay
 Manuel Almunia||78|Spain
 Wojciech Szczesny (Juventus 2018)||84|Poland`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],ar:a[1]||'',pos:'GK',r:+a[2],nat:a[3],cap:a[4]?+a[4]:(+a[2]>=92?120:+a[2]>=88?116:+a[2]>=84?108:100),stm:a[5]?+a[5]:1,base:a[6]||a[0]}});
-const ALL=R.concat(GK);
+
+const EX=`Lionel Messi (Barcelona 2009)|ميسي برشلونة 2009|ATT|94|Argentina|118|1.35|Lionel Messi
+Lionel Messi (Barcelona 2012)|ميسي برشلونة 2012|ATT|99|Argentina|122|1.5|Lionel Messi
+Lionel Messi (Barcelona 2015)|ميسي برشلونة 2015|ATT|98|Argentina|121|1.45|Lionel Messi
+Lionel Messi (World Cup 2022)|ميسي كأس العالم 2022|ATT|97|Argentina|121|1.4|Lionel Messi
+Lionel Messi (Inter Miami 2024)|ميسي إنتر ميامي 2024|ATT|90|Argentina|114|1.2|Lionel Messi
+Neymar|نيمار|ATT|86|Brazil
+Neymar (Santos 2011)|نيمار سانتوس 2011|ATT|88|Brazil|112|1.2|Neymar
+Neymar (Barcelona 2015)|نيمار برشلونة 2015|ATT|93|Brazil|118|1.35|Neymar
+Neymar (PSG 2018)|نيمار باريس 2018|ATT|94|Brazil|118|1.3|Neymar
+Kylian Mbappe|مبابي|ATT|91|France
+Kylian Mbappe (Monaco 2017)|مبابي موناكو 2017|ATT|88|France|114|1.35|Kylian Mbappe
+Kylian Mbappe (PSG 2019)|مبابي باريس 2019|ATT|93|France|119|1.4|Kylian Mbappe
+Kylian Mbappe (World Cup 2022)|مبابي كأس العالم 2022|ATT|97|France|121|1.45|Kylian Mbappe
+Kylian Mbappe (Real Madrid 2025)|مبابي ريال مدريد 2025|ATT|93|France|119|1.3|Kylian Mbappe
+Erling Haaland|هالاند|ATT|92|Norway
+Erling Haaland (Dortmund 2021)|هالاند دورتموند 2021|ATT|90|Norway|116|1.3|Erling Haaland
+Erling Haaland (Man City 2023)|هالاند سيتي 2023|ATT|96|Norway|121|1.4|Erling Haaland
+Mohamed Salah|محمد صلاح|ATT|90|Egypt
+Mohamed Salah (Fiorentina 2015)|صلاح فيورنتينا 2015|ATT|80|Egypt|108|1.2|Mohamed Salah
+Mohamed Salah (Roma 2017)|صلاح روما 2017|ATT|87|Egypt|113|1.3|Mohamed Salah
+Mohamed Salah (Liverpool 2018)|صلاح ليفربول 2018|ATT|95|Egypt|120|1.4|Mohamed Salah
+Mohamed Salah (Liverpool 2022)|صلاح ليفربول 2022|ATT|93|Egypt|118|1.35|Mohamed Salah
+Mohamed Salah (Liverpool 2025)|صلاح ليفربول 2025|ATT|94|Egypt|119|1.35|Mohamed Salah
+Omar Marmoush (Man City 2025)|مرموش سيتي 2025|ATT|86|Egypt|110|1.2|Omar Marmoush
+Ronaldinho|رونالدينيو|ATT|93|Brazil
+Ronaldinho (Barcelona 2005)|رونالدينيو برشلونة 2005|ATT|97|Brazil|120|1.4|Ronaldinho
+Ronaldinho (Milan 2009)|رونالدينيو ميلان 2009|ATT|88|Brazil|112|1.15|Ronaldinho
+Ronaldo Nazario|رونالدو الظاهرة|ATT|94|Brazil
+Ronaldo Nazario (Inter 1998)|الظاهرة إنتر 1998|ATT|98|Brazil|122|1.5|Ronaldo Nazario
+Ronaldo Nazario (World Cup 2002)|الظاهرة كأس العالم 2002|ATT|97|Brazil|121|1.45|Ronaldo Nazario
+Ronaldo Nazario (Real Madrid 2003)|الظاهرة ريال مدريد 2003|ATT|95|Brazil|119|1.3|Ronaldo Nazario
+Zinedine Zidane|زيدان|MID|94|France
+Zinedine Zidane (Juventus 1998)|زيدان يوفنتوس 1998|MID|95|France|120|1.4|Zinedine Zidane
+Zinedine Zidane (World Cup 1998)|زيدان كأس العالم 1998|MID|96|France|121|1.4|Zinedine Zidane
+Zinedine Zidane (Real Madrid 2002)|زيدان ريال مدريد 2002|MID|97|France|121|1.45|Zinedine Zidane
+Diego Maradona|مارادونا|ATT|96|Argentina
+Diego Maradona (Napoli 1987)|مارادونا نابولي 1987|ATT|98|Argentina|122|1.5|Diego Maradona
+Diego Maradona (World Cup 1986)|مارادونا كأس العالم 1986|ATT|99|Argentina|123|1.5|Diego Maradona
+Pele|بيليه|ATT|97|Brazil
+Pele (World Cup 1970)|بيليه كأس العالم 1970|ATT|99|Brazil|123|1.5|Pele
+Thierry Henry|تييري هنري|ATT|92|France
+Thierry Henry (Arsenal 2004)|هنري أرسنال 2004|ATT|96|France|120|1.45|Thierry Henry
+Thierry Henry (Barcelona 2009)|هنري برشلونة 2009|ATT|89|France|113|1.2|Thierry Henry
+David Beckham|بيكهام|MID|88|England
+David Beckham (Man Utd 1999)|بيكهام مان يونايتد 1999|MID|91|England|116|1.3|David Beckham
+Kaka|كاكا|MID|90|Brazil
+Kaka (Milan 2007)|كاكا ميلان 2007|MID|96|Brazil|120|1.4|Kaka
+Luka Modric (Real Madrid 2018)|مودريتش ريال مدريد 2018|MID|94|Croatia|119|1.4|Luka Modric
+Andres Iniesta|إنييستا|MID|91|Spain
+Andres Iniesta (Barcelona 2010)|إنييستا برشلونة 2010|MID|95|Spain|120|1.4|Andres Iniesta
+Xavi|تشافي|MID|91|Spain
+Xavi (Barcelona 2009)|تشافي برشلونة 2009|MID|95|Spain|120|1.4|Xavi
+Zlatan Ibrahimovic|إبراهيموفيتش|ATT|90|Sweden
+Zlatan Ibrahimovic (Inter 2009)|إبراهيموفيتش إنتر 2009|ATT|91|Sweden|116|1.3|Zlatan Ibrahimovic
+Zlatan Ibrahimovic (Milan 2012)|إبراهيموفيتش ميلان 2012|ATT|92|Sweden|117|1.3|Zlatan Ibrahimovic
+Karim Benzema|بنزيما|ATT|90|France
+Karim Benzema (Real Madrid 2022)|بنزيما ريال مدريد 2022|ATT|96|France|120|1.4|Karim Benzema
+Robert Lewandowski|ليفاندوفسكي|ATT|90|Poland
+Robert Lewandowski (Bayern 2020)|ليفاندوفسكي بايرن 2020|ATT|96|Poland|120|1.4|Robert Lewandowski
+Kevin De Bruyne (Man City 2020)|دي بروين سيتي 2020|MID|95|Belgium|119|1.4|Kevin De Bruyne
+Toni Kroos|كروس|MID|91|Germany
+Toni Kroos (Real Madrid 2017)|كروس ريال مدريد 2017|MID|93|Germany|118|1.35|Toni Kroos
+Sergio Ramos|راموس|DEF|90|Spain
+Sergio Ramos (Real Madrid 2017)|راموس ريال مدريد 2017|DEF|92|Spain|117|1.4|Sergio Ramos
+Gerard Pique|بيكيه|DEF|88|Spain
+Gerard Pique (Barcelona 2011)|بيكيه برشلونة 2011|DEF|90|Spain|115|1.3|Gerard Pique
+Carles Puyol|بويول|DEF|89|Spain
+Carles Puyol (Barcelona 2009)|بويول برشلونة 2009|DEF|92|Spain|117|1.4|Carles Puyol
+Paolo Maldini|مالديني|DEF|93|Italy
+Paolo Maldini (Milan 1994)|مالديني ميلان 1994|DEF|96|Italy|120|1.45|Paolo Maldini
+Paolo Maldini (Milan 2003)|مالديني ميلان 2003|DEF|95|Italy|120|1.4|Paolo Maldini
+Fabio Cannavaro|كانافارو|DEF|90|Italy
+Fabio Cannavaro (World Cup 2006)|كانافارو كأس العالم 2006|DEF|95|Italy|120|1.4|Fabio Cannavaro
+Franz Beckenbauer|بيكنباور|DEF|94|Germany
+Franz Beckenbauer (Bayern 1974)|بيكنباور بايرن 1974|DEF|97|Germany|121|1.45|Franz Beckenbauer
+Johan Cruyff|يوهان كرويف|ATT|94|Netherlands
+Johan Cruyff (Ajax 1971)|كرويف أياكس 1971|ATT|97|Netherlands|121|1.45|Johan Cruyff
+Michel Platini|بلاتيني|MID|93|France
+Michel Platini (Juventus 1985)|بلاتيني يوفنتوس 1985|MID|95|France|120|1.4|Michel Platini
+Marco van Basten|فان باستن|ATT|93|Netherlands
+Marco van Basten (Milan 1989)|فان باستن ميلان 1989|ATT|96|Netherlands|120|1.4|Marco van Basten
+Steven Gerrard|جيرارد|MID|89|England
+Steven Gerrard (Liverpool 2005)|جيرارد ليفربول 2005|MID|92|England|117|1.4|Steven Gerrard
+Frank Lampard|لامبارد|MID|88|England
+Frank Lampard (Chelsea 2005)|لامبارد تشيلسي 2005|MID|91|England|116|1.35|Frank Lampard
+Didier Drogba|دروجبا|ATT|88|Ivory Coast
+Didier Drogba (Chelsea 2012)|دروجبا تشيلسي 2012|ATT|91|Ivory Coast|116|1.35|Didier Drogba
+Francesco Totti|توتي|ATT|90|Italy
+Francesco Totti (Roma 2001)|توتي روما 2001|ATT|93|Italy|118|1.3|Francesco Totti
+Alessandro Del Piero|ديل بييرو|ATT|90|Italy
+Alessandro Del Piero (Juventus 1998)|ديل بييرو يوفنتوس 1998|ATT|93|Italy|118|1.3|Alessandro Del Piero
+Andrea Pirlo|بيرلو|MID|90|Italy
+Andrea Pirlo (Milan 2007)|بيرلو ميلان 2007|MID|93|Italy|118|1.3|Andrea Pirlo
+Samuel Eto'o|إيتو|ATT|88|Cameroon
+Samuel Eto'o (Barcelona 2009)|إيتو برشلونة 2009|ATT|92|Cameroon|117|1.35|Samuel Eto'o
+Sergio Aguero|أجويرو|ATT|88|Argentina
+Sergio Aguero (Man City 2012)|أجويرو سيتي 2012|ATT|92|Argentina|117|1.35|Sergio Aguero
+Luis Suarez|سواريز|ATT|88|Uruguay
+Luis Suarez (Barcelona 2016)|سواريز برشلونة 2016|ATT|94|Uruguay|119|1.35|Luis Suarez
+Vinicius Junior|فينيسيوس|ATT|91|Brazil
+Vinicius Junior (Real Madrid 2024)|فينيسيوس ريال مدريد 2024|ATT|94|Brazil|119|1.35|Vinicius Junior
+Jude Bellingham|بيلينجهام|MID|90|England
+Jude Bellingham (Real Madrid 2024)|بيلينجهام ريال مدريد 2024|MID|92|England|118|1.35|Jude Bellingham
+Rodri (Man City 2024)|رودري سيتي 2024|MID|94|Spain|119|1.35|Rodri
+Lamine Yamal|لامين يامال|ATT|88|Spain
+Lamine Yamal (Barcelona 2025)|يامال برشلونة 2025|ATT|91|Spain|120|1.4|Lamine Yamal
+Harry Kane (Bayern 2024)|كين بايرن 2024|ATT|92|England|117|1.3|Harry Kane
+Virgil van Dijk (Liverpool 2019)|فان دايك ليفربول 2019|DEF|94|Netherlands|119|1.4|Virgil van Dijk
+Achraf Hakimi (PSG 2025)|حكيمي باريس 2025|DEF|90|Morocco|115|1.3|Achraf Hakimi
+Riyad Mahrez (Leicester 2016)|محرز ليستر 2016|ATT|90|Algeria|115|1.3|Riyad Mahrez
+Roberto Carlos|روبرتو كارلوس|DEF|90|Brazil
+Roberto Carlos (Real Madrid 2002)|روبرتو كارلوس ريال مدريد 2002|DEF|93|Brazil|118|1.35|Roberto Carlos
+Dani Alves (Barcelona 2015)|داني ألفيس برشلونة 2015|DEF|91|Brazil|116|1.35|Dani Alves
+Marcelo (Real Madrid 2016)|مارسيلو ريال مدريد 2016|DEF|90|Brazil|115|1.3|Marcelo
+Cafu|كافو|DEF|89|Brazil
+Mohamed Aboutrika|محمد أبو تريكة|ATT|87|Egypt
+Mohamed Aboutrika (Al Ahly 2008)|أبو تريكة الأهلي 2008|ATT|91|Egypt|115|1.3|Mohamed Aboutrika
+Ahmed Hassan|أحمد حسن|MID|85|Egypt
+Hossam Hassan|حسام حسن|ATT|85|Egypt
+Mido|ميدو|ATT|83|Egypt
+Mohamed Zidan|محمد زيدان|ATT|81|Egypt
+Wael Gomaa|وائل جمعة|DEF|82|Egypt
+Essam El-Hadary|عصام الحضري|GK|85|Egypt
+Sami Al-Jaber|سامي الجابر|ATT|85|Saudi Arabia
+Saeed Al-Owairan|سعيد العويران|ATT|86|Saudi Arabia
+Yasser Al-Qahtani|ياسر القحطاني|ATT|83|Saudi Arabia
+Alisson (Liverpool 2019)|أليسون ليفربول 2019|GK|93|Brazil|118|1.35|Alisson
+Gianluigi Donnarumma (PSG 2025)|دوناروما باريس 2025|GK|92|Italy|117|1.35|Gianluigi Donnarumma`.split('\n').map(l=>{const a=l.split('|'),r=+a[3];return{n:a[0],ar:a[1],pos:a[2],r,nat:a[4],cap:a[5]?+a[5]:(r>=92?120:r>=88?114:r>=84?108:100),stm:a[6]?+a[6]:1,base:a[7]||a[0]}});
+try{Object.assign(ALIAS,{'Pele':'Pelé','Kaka':'Kaká','Ronaldo Nazario':'Ronaldo (Brazilian footballer)','Luis Suarez':'Luis Suárez','Kylian Mbappe':'Kylian Mbappé','Luka Modric':'Luka Modrić','Rodri':'Rodri (footballer, born 1996)','Mido':'Mido (footballer)','Ahmed Hassan':'Ahmed Hassan (footballer, born 1975)','Mohamed Aboutrika':'Mohamed Aboutrika','Hossam Hassan':'Hossam Hassan','Vinicius Junior':'Vinícius Júnior','Marcelo':'Marcelo Vieira','Alisson':'Alisson Becker','Dani Alves':'Dani Alves','Sergio Aguero':'Sergio Agüero'})}catch(e){}
+const ALL=R.concat(GK,EX);
+ALL.forEach(x=>{const m=/\b(19|20)\d{2}\b/.exec(x.n);x.yr=m?+m[0]:0;x.ver=/\(/.test(x.n)?1:0});
 function addStars(){try{if(!S||!S.xc)return;const have=new Set();S.clubs.concat([S.xc]).forEach(c=>(c.players||[]).forEach(p=>have.add(nrm(p.n))));let ch=0;
- ALL.forEach(x=>{if(have.has(nrm(x.n)))return;S.xc.players.push({id:'k'+hs(x.n),n:x.n,ar:x.ar,pos:x.pos,r:x.r,nat:x.nat,cap:x.cap,stm:x.stm,v:1});ch=1});
- S.clubs.concat([S.xc]).forEach(c=>(c.players||[]).forEach(p=>{const x=ALL.find(y=>y.n===p.n);if(x){if(!p.cap)p.cap=x.cap;if(!p.stm)p.stm=x.stm}}));if(ch)save()}catch(e){console.error(e)}}
+ ALL.forEach(x=>{if(have.has(nrm(x.n)))return;S.xc.players.push({id:'k'+hs(x.n),n:x.n,ar:x.ar,pos:x.pos,r:x.r,nat:x.nat,cap:x.cap,stm:x.stm,v:1,base:x.base,yr:x.yr,ver:x.ver});ch=1});
+ S.clubs.concat([S.xc]).forEach(c=>(c.players||[]).forEach(p=>{const x=ALL.find(y=>y.n===p.n);if(x){if(!p.cap)p.cap=x.cap;if(!p.stm)p.stm=x.stm;if(p.base!==x.base||p.yr!==x.yr||p.ver!==x.ver){p.base=x.base;p.yr=x.yr;p.ver=x.ver;ch=1}}}));if(ch)save()}catch(e){console.error(e)}}
 const mg=migrate;migrate=function(){mg();addStars()};addStars();
 /* صور: الكروت بتاخد صورة اللاعب الأصلي */
 const base={};ALL.forEach(x=>{base[x.n]=x.base});
-setInterval(()=>{try{const mine=new Set();Object.keys(base).forEach(n=>{if(base[n]!==n)asked.add(n)});
- Object.keys(base).forEach(n=>{const b=base[n];if(b!==n){if(!PH[n]&&PH[b])PH[n]=PH[b]}else if(!PH[n]&&!asked.has(n))want(n)});batch();savePH()}catch(e){}},4000);
+/* صورة كريستيانو رونالدو الصح (مش رونالدو الظاهرة) */
+let CRU=commons('Cristiano Ronaldo 2018.jpg');
+(async()=>{try{const j=await wj('en.wikipedia.org',{action:'query',redirects:1,prop:'pageimages',piprop:'thumbnail',pithumbsize:300,titles:'Cristiano Ronaldo'});const p=Object.values((j.query||{}).pages||{})[0];if(p&&p.thumbnail&&p.thumbnail.source){CRU=p.thumbnail.source;applyCR();paint()}}catch(e){}})();
+function applyCR(){try{const isC=n=>/^cristianoronaldo/.test(nrm(n));PH['Cristiano Ronaldo']=CRU;ALL.forEach(x=>{if(isC(x.n))PH[x.n]=CRU});
+ if(S)S.clubs.concat([S.xc]).forEach(c=>(c.players||[]).forEach(p=>{if(isC(p.n)){PH[p.n]=CRU;if(p.img&&/^https?:/.test(p.img)&&p.img!==CRU)p.img=CRU}}))}catch(e){}}
+applyCR();
+setInterval(()=>{try{applyCR();Object.keys(base).forEach(n=>{if(base[n]!==n)asked.add(n)});
+  Object.keys(base).forEach(n=>{const b=base[n];if(b!==n){if(PH[b]&&PH[n]!==PH[b])PH[n]=PH[b]}else if(!PH[n]&&!asked.has(n))want(n)});batch();savePH()}catch(e){}},4000);
+/* ===== بحث أحسن: نسخ + سنين + تجميع حسب اللاعب ===== */
+let HWV='',HWY='';
+{const ml0=marketList;marketList=function(){
+  const q0=mq,VW=/(^|\s)(نسخ|نسخه|نسخة|النسخ|versions?|cards?|كروت|اسطوره|أسطورة)(?=\s|$)/i;let ver=HWV==='1';
+  if(VW.test(q0)){ver=true;mq=q0.replace(VW,' ').replace(/\s+/g,' ').trim()}
+  let a;try{a=ml0.apply(this,arguments)}finally{mq=q0}
+  if(ver)a=a.filter(x=>x.p.ver);if(HWY)a=a.filter(x=>x.p.yr==HWY);
+  const q=mq.replace(VW,' ').trim();
+  if(q){const fq=fold(q),key=x=>x.p.base||String(x.p.n).replace(/\s*\(.*\)/,''),sc=x=>{const n=fold(x.p.n+' '+(x.p.ar||''));let s=0;if(n.includes(fq))s+=3;if(fold(key(x)).startsWith(fq.split(' ')[0]))s+=2;return s};
+   const g={};a.forEach(x=>{const k=key(x),o=g[k]=g[k]||{s:0,r:0,l:[]};o.s=Math.max(o.s,sc(x));o.r=Math.max(o.r,x.p.r);o.l.push(x)});
+   a=Object.values(g).sort((u,v)=>v.s-u.s||v.r-u.r).flatMap(o=>o.l.sort((u,v)=>(u.p.yr||0)-(v.p.yr||0)||v.p.r-u.p.r))}
+  return a}}
+function hwVerUI(){try{const mqi=document.getElementById('mq');if(!mqi||document.getElementById('hwv'))return;const ch=document.querySelector('#body .chips');if(!ch)return;
+  mqi.placeholder='اسم لاعب أو سنة... مثال: رونالدو 2008 · نسخ ميسي · 2014';
+  const ys=[...new Set(allP().map(x=>x.p.yr).filter(Boolean))].sort((a,b)=>b-a),d=document.createElement('div');d.id='hwv';d.className='chips';d.style.marginTop='6px';
+  d.innerHTML=`<button data-hwv class="${HWV==='1'?'on':''}">🌟 النسخ الخاصة بس</button><select id="hwy" style="flex:1;min-width:110px"><option value="">كل السنين</option>${ys.map(y=>`<option value="${y}" ${HWY==y?'selected':''}>نسخ ${y}</option>`).join('')}</select>`;
+  ch.after(d);d.querySelector('[data-hwv]').onclick=ev=>{ev.stopPropagation();HWV=HWV==='1'?'':'1';hub()};d.querySelector('#hwy').onchange=ev=>{ev.stopPropagation();HWY=ev.target.value;hub()}}catch(e){}}
+new MutationObserver(()=>{clearTimeout(hwVerUI.t);hwVerUI.t=setTimeout(hwVerUI,80)}).observe(document.body,{childList:true,subtree:true});
 /* ===== حد التطوير ===== */
 const tr0=train;train=function(id,mt){try{const p=me().players.find(x=>x.id===id);if(p&&p.r>=(p.cap||95))return toast('وصل لأقصى تقييم ('+(p.cap||95)+')')}catch(e){}return tr0.apply(this,arguments)};
 }catch(e){console.error('hw-v12',e)}})();
