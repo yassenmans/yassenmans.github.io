@@ -1892,7 +1892,7 @@ function gcelHide(){const e=$('gcel');if(e)e.style.display='none'}
 function gcelShow(sc){const g=GM;let e=$('gcel');if(!e){e=document.createElement('div');e.id='gcel';$('pw').appendChild(e)}
  e.innerHTML='<b>اختار احتفالك 🎉</b>'+GCEL.map((x,i)=>`<button data-i="${i}"><i>${x[1]}</i>${x[2]}<small>🪙${x[3]}</small></button>`).join('');e.style.display='flex';
  e.onpointerdown=ev=>{const b=ev.target.closest('button');if(!b)return;ev.preventDefault();ev.stopPropagation();gcelStart(sc,GCEL[+b.dataset.i][0],true)};
- const tok=g.celTok=(g.celTok||0)+1;setTimeout(()=>{if(GM===g&&g.celTok===tok&&!g.celDone)gcelStart(sc,GCEL[(Math.random()*5)|0][0],true)},4000)}
+ const tok=g.celTok=(g.celTok||0)+1;setTimeout(()=>{if(GM===g&&g.celTok===tok&&!g.celDone)gcelStart(sc,GCEL[(Math.random()*5)|0][0],true)},2200)}
 function gcelStart(sc,id,hu){const g=GM;if(!g||g.celDone)return;g.celDone=1;gcelHide();const row=GCEL.find(x=>x[0]===id),s=sc.t,d=sc.fx;let T=2.6,dx=0;
  const mates=g.p.filter(p=>p.t===s&&p!==sc&&p.k).sort((a,b)=>Math.hypot(a.x-sc.x,a.y-sc.y)-Math.hypot(b.x-sc.x,b.y-sc.y)),around=(kind,list,fx)=>list.forEach((p,i)=>{const gx=cl(sc.x+dx+d*(24+i*20)*(i%2?-1:1),6,FL-6),gy=cl(sc.y+(i-1)*22,6,GWD-6);p.mv={k:kind,t:0,T:T,w:Math.min(1.4,Math.hypot(gx-p.x,gy-p.y)/230+.1),go:{x:gx,y:gy},fx:fx||-d}});
  if(id==='sujood'){T=3.4;dx=d*90;sc.mv={k:'sujood',t:0,T,dx,dur:.9,ez:1};around('stand',mates.slice(0,3))}
@@ -2482,9 +2482,10 @@ try{const gl0=gloop;gloop=function(t){
 try{const a0=ganim;ganim=function(p){try{return a0.apply(this,arguments)}catch(e){try{window.hwLog&&hwLog('DRAW-ERR',(e&&e.stack?String(e.stack).split('\n').slice(0,4).join('\n'):String(e)))}catch(_){}try{p.mv=null;p.go=null;p._bk=false}catch(_){}}}}catch(e){}
 try{const d0=dpl;dpl=function(c){let ok=0;try{c.save();ok=1}catch(_){}try{return d0.apply(this,arguments)}catch(e){try{window.hwLog&&hwLog('DRAW-ERR',(e&&e.stack?String(e.stack).split('\n').slice(0,4).join('\n'):String(e)))}catch(_){}try{arguments[1].mv=null;arguments[1]._bk=false}catch(_){}}finally{if(ok)try{c.restore()}catch(_){}}}}catch(e){}
 /* 2) watchdog: if the "goal" freeze lasts too long, force kick-off */
-let since=0;
-setInterval(()=>{try{const g=G();if(!g||g.paused||g.over||g.cut){since=0;return}
- if(g.fr>0){if(!since)since=Date.now();else if(Date.now()-since>9500){since=0;hardReset()}}else since=0}catch(e){}},1000);
+let since=0,wLast=-1,wSame=0;
+setInterval(()=>{try{const g=G();if(!g||g.paused||g.over||g.cut||g.rpl){since=0;wLast=-1;wSame=0;return}
+ if(g.fr>0){if(!since)since=Date.now();wSame=(g.fr===wLast)?wSame+1:0;wLast=g.fr;
+  if(wSame>=4||Date.now()-since>25000){since=0;wLast=-1;wSame=0;hardReset()}}else{since=0;wLast=-1;wSame=0}}catch(e){}},1000);
 try{const k0=gko;gko=function(){clearCel();return k0.apply(this,arguments)}}catch(e){}
 
 /* 3) new celebrations */
@@ -2581,10 +2582,10 @@ window.addEventListener('unhandledrejection',e=>add('PROMISE',fmt([e.reason])));
 ['error','warn'].forEach(m=>{const o=console[m];console[m]=function(){try{add(m.toUpperCase(),fmt(arguments))}catch(e){}return o.apply(this,arguments)}});
 /* heartbeat + stuck detectors */
 let hb=performance.now();try{const g0=gloop;gloop=function(t){hb=performance.now();return g0.apply(this,arguments)}}catch(e){}
-let frS=0,frL=0,cutT=null,cutN=0,cutAt=0,loopL=0;
+let frS=0,frL=0,frPrev=-1,frSame=0,cutT=null,cutN=0,cutAt=0,loopL=0;
 setInterval(()=>{try{const g=(typeof GM!=='undefined')?GM:null;if(!g||g.over||g.paused){frS=0;cutT=null;return}const n=Date.now();
  if(!document.hidden&&performance.now()-hb>2500&&!loopL){loopL=1;add('FREEZE','حلقة اللعبة (gloop) وقفت أكتر من 2.5 ثانية')}else if(performance.now()-hb<1000)loopL=0;
- if(g.fr>0){if(!frS)frS=n;else if(n-frS>6500&&!frL){frL=1;add('FREEZE','وقفة الجون/الاحتفال طولت '+((n-frS)/1000).toFixed(1)+'ث (fr='+g.fr.toFixed(2)+')')}}else{frS=0;frL=0}
+ if(g.fr>0&&!g.rpl){if(!frS){frS=n;frPrev=g.fr;frSame=0}else{if(g.fr===frPrev)frSame++;else{frSame=0;frPrev=g.fr}if((frSame>=3||n-frS>25000)&&!frL){frL=1;add('FREEZE','وقفة الجون/الاحتفال واقفة ('+((n-frS)/1000).toFixed(1)+'ث، fr='+g.fr.toFixed(2)+')')}}}else{frS=0;frL=0;frSame=0;frPrev=-1}
  if(g.cut){if(cutT===g.cut.t){cutN++}else{cutN=0;cutT=g.cut.t}if(!cutAt)cutAt=n;
   let tot=12;try{tot=GCUT_SH.reduce((a,x)=>a+x[1],0)*(g.cut.TS||1)}catch(e){}
   if(cutN>=3||n-cutAt>(tot+4)*1000){add('FREEZE','مشهد '+(g.cut.goal?'الجون':'التصدي')+' علّق (t='+g.cut.t.toFixed(2)+', stuck='+cutN+'s) — بحاول أكمّل اللعب تلقائي');try{gcutEnd()}catch(e){add('ERROR','gcutEnd فشل: '+fmt([e]));try{g.cut=null;document.getElementById('s-pl').classList.remove('cutting')}catch(_){}}cutN=0;cutAt=0;cutT=null}}
