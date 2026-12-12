@@ -2590,6 +2590,15 @@ setInterval(()=>{try{const g=(typeof GM!=='undefined')?GM:null;if(!g||g.over||g.
   if(cutN>=3||n-cutAt>(tot+4)*1000){add('FREEZE','مشهد '+(g.cut.goal?'الجون':'التصدي')+' علّق (t='+g.cut.t.toFixed(2)+', stuck='+cutN+'s) — بحاول أكمّل اللعب تلقائي');try{gcutEnd()}catch(e){add('ERROR','gcutEnd فشل: '+fmt([e]));try{g.cut=null;document.getElementById('s-pl').classList.remove('cutting')}catch(_){}}cutN=0;cutAt=0;cutT=null}}
  else{cutT=null;cutN=0;cutAt=0}
 }catch(e){}},1000);
+function sanit(){try{const g=GM;if(!g||!g.p)return;const b=g.b;
+ for(const q of g.p){let bad=null;for(const k of['x','y','vx','vy','ph','fx','kt','en']){if(typeof q[k]==='number'&&!isFinite(q[k])){bad=k;break}}
+  if(bad){let info='';try{info=JSON.stringify({n:q.n,i:q.i,t:q.t,bad:bad,x:q.x,y:q.y,vx:q.vx,vy:q.vy,dv:q.dv,mv:q.mv&&q.mv.k,fl:!!q.fl,sl:!!q.sl,ball:{x:b.x,y:b.y,vx:b.vx,vy:b.vy,sg:b.sg,dty:b.dty}})}catch(e){}
+   add('NAN-FIX','لاعب فيه قيمة NaN في '+bad+' واتصلّح تلقائي '+info);
+   if(!isFinite(q.x))q.x=isFinite(q.hx)?q.hx:FL/2;if(!isFinite(q.y))q.y=isFinite(q.hy)?q.hy:GY;
+   for(const k of['vx','vy','ph','kt'])if(!isFinite(q[k]))q[k]=0;if(!isFinite(q.fx))q.fx=1;if(!isFinite(q.en))q.en=100;q.dv=null;q.mv=null;q.go=null;q._bk=false}}
+ for(const k of['x','y','z','vx','vy','vz'])if(typeof b[k]==='number'&&!isFinite(b[k])){add('NAN-FIX','الكورة فيها NaN في '+k);b[k]=k==='x'?FL/2:k==='y'?GY:0}
+}catch(e){}}
+try{const s0=gstep;gstep=function(){sanit();const r=s0.apply(this,arguments);sanit();return r}}catch(e){}
 let cnt=0,zero=0,zl=0;
 try{const d0=dpl;dpl=function(){cnt++;return d0.apply(this,arguments)}}catch(e){}
 try{const gd0=gdraw;gdraw=function(){try{const c=document.getElementById('pc').getContext('2d');for(let i=0;i<40;i++)c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.filter='none'}catch(e){}
