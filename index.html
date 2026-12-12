@@ -2610,6 +2610,8 @@ trc('gtake',()=>gtake,f=>{gtake=f},(q)=>!q||nf(q.x)||nf(q.y));
 trc('gfall',()=>gfall,f=>{gfall=f},(o,q)=>(o&&(nf(o.x)||nf(o.y)))||(q&&(nf(q.x)||nf(q.y))));
 trc('gfoul',()=>gfoul,f=>{gfoul=f},(q,o)=>nf(q.x)||nf(q.y)||nf(o.x)||nf(o.y));
 trc('gpass',()=>gpass,f=>{gpass=f},(c)=>nf(c.x)||nf(c.y));
+function sdHash(cv){let h=0;for(const y of[0,40,80,127]){const d=cv.getContext('2d').getImageData(0,y,1600,1).data;for(let i=0;i<d.length;i+=37)h=(h*31+d[i])|0}return h}
+try{const gg0=gground;gground=function(c,g){try{if(g.sd&&!((g.__n=(g.__n||0)+1)%90)){const h=sdHash(g.sd);if(g.__sig===undefined)g.__sig=h;else if(h!==g.__sig){add('BG-LOST','خلفية الملعب اتغيّرت/اتمسحت (hash '+g.__sig+' → '+h+') — بعيد رسمها');g.sd=null;g.__sig=undefined}}}catch(e){add('BG-ERR',fmt([e]))}return gg0.apply(this,arguments)}}catch(e){}
 let cnt=0,zero=0,zl=0;
 try{const d0=dpl;dpl=function(){cnt++;return d0.apply(this,arguments)}}catch(e){}
 try{const gd0=gdraw;gdraw=function(){try{const c=document.getElementById('pc').getContext('2d');for(let i=0;i<40;i++)c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.filter='none'}catch(e){}
