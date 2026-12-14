@@ -598,7 +598,7 @@ function vLeague(){clr();const o=order();let nm='';
  if($('ns'))$('ns').onclick=()=>{endSeason();S.coins+=S.prize;newSeason();setObjective();save();hub('بدأ موسم جديد وخدت '+S.prize+' عملة')}}
 let selB=null,sheetI=null;
 const MINP={GK:2,DEF:4,MID:5,ATT:3};
-const short=n=>{n=dn(n);if(/[\u0600-\u06ff]/.test(n))return n;const w=n.trim().split(/\s+/);return w.length>2&&w[w.length-2].length<=3?w.slice(-2).join(' '):w[w.length-1]};
+const short=n=>{if(window.dn)n=window.dn(n);if(/[\u0600-\u06ff]/.test(n))return n;const w=n.trim().split(/\s+/);return w.length>2&&w[w.length-2].length<=3?w.slice(-2).join(' '):w[w.length-1]};
 const arrow=p=>p.form>0?'<i class="fa up">↑</i>':p.form<0?'<i class="fa dn">↓</i>':'';
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 const stBadge=p=>!p?'':p.inj>0?'<i class="sb2">🤕</i>':p.sus>0?'<i class="sb2">🟥</i>':(p.fit??100)<60?'<i class="sb2">🔋</i>':'';
@@ -809,7 +809,7 @@ $('sb').onclick=()=>{const i=+$('so').value,inP=me().players.find(p=>p.id===$('s
 const st_=id=>X.s[id]||(X.s[id]={g:0,a:0,sv:0,yc:0,rc:0});
 function pickScorer(s){const w=s.pl.map((p,i)=>p.red?0:s.slots[i]==='ATT'?3:s.slots[i]==='MID'?1.5:s.slots[i]==='DEF'?.3:0);let r=Math.random()*w.reduce((a,b)=>a+b,0);
  for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return s.pl[i]}return s.pl[10]}
-function say(t,k,mine){t=dnT(t);X.log.unshift(`${X.min}' ${t}`);X.log=X.log.slice(0,8);if(k){X.ev.push({m:X.min,k,t,my:!!mine});if(X.cnt[k])X.cnt[k][mine?0:1]++}}
+function say(t,k,mine){if(window.dnT)t=window.dnT(t);X.log.unshift(`${X.min}' ${t}`);X.log=X.log.slice(0,8);if(k){X.ev.push({m:X.min,k,t,my:!!mine});if(X.cnt[k])X.cnt[k][mine?0:1]++}}
 function tick(){if(X.paused||X.over)return;X.min++;if(momTry())return;
  const a=stats(X.A.pl,X.A.slots,X.bonus),b=oppB();if(X.min===60)X.tb=pk(['att','def','bal']);
  const ta=X.tac==='att'?[1.12,.9]:X.tac==='def'?[.9,1.12]:[1,1],tb=X.tb==='att'?[1.1,.92]:X.tb==='def'?[.92,1.1]:[1,1];
