@@ -579,7 +579,7 @@ function hub(note){show('s-hub');const c=me();if(tab!=='sq')selB=null;
  S.gems=S.gems||0;S.mt=S.mt||0;$('coins').innerHTML=`<span>🪙 ${S.coins}</span><span>💎 ${S.gems}</span><span>⚡ ${S.mt}</span>`;$('note').innerHTML=note?`<div class="msg">${note}</div>`:'';
  const nt=['lg','sq','mk','tr'].includes(tab)?tab:'more';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
  migrate();const un=S.inbox.filter(n=>!n.read).length;$('badge').textContent=un||'';$('bell').classList.toggle('hot',un>0);
- ({lg:vLeague,sq:vSquad,mk:vMarket,mn:vMoney,hs:vHist,ac:vAccount,ex:vExtra,hw:vHw,tr:vTour,more:vMore,gd:vGuide,pk:vPK})[tab]();hubExtras()}
+ ({lg:vLeague,sq:vSquad,mk:vMarket,mn:vMoney,hs:vHist,ac:vAccount,ex:vExtra,hw:vHw,tr:vTour,more:vMore,gd:vGuide,pk:()=>window.vPK()})[tab]();hubExtras()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;hub()}};
 const clr=()=>{$('body').onclick=null;$('body').onchange=null};
 
