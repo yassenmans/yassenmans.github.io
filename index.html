@@ -2127,7 +2127,7 @@ function gfkHud(c,g){const s=g.sp;if(!s||s.k!=='fk'||!g.hum[s.team]||s.team!==g.
 function gKeep(g){const b=g.b;if(b.o||g.sp||g.st||g.fr>0)return;const sp=Math.hypot(b.vx,b.vy),now=performance.now();
  for(const t of[0,1]){const k=g.p[t*5],gx=t?FL:0;if(!k||k.out)continue;
   if(k.dv&&k.dv.on&&!k.dv.res&&!b.sg&&sp>120){const dx=Math.abs(k.x-b.x),dy=Math.abs(k.y-b.y);if(dx<40&&dy<46&&b.z<82){k.dv.res=1;k.dv.h=1;gfxAdd('hand',b.x,b.y,b.z+4);g.sh=Math.max(g.sh||0,.15);
-    if(sp>560&&Math.random()<.5){b.vx*=-.35;b.vy=(Math.random()-.5)*280;b.vz=130;b.kc=k;b.kt=.35;gbn(3,1.4);gdust(k.x,k.y,6,70)}else{gtake(k);gbn(3,1.6)}}}
+    if(sp>560&&Math.random()<.15){b.vx*=-.35;b.vy=(Math.random()-.5)*280;b.vz=130;b.kc=k;b.kt=.35;gbn(3,1.4);gdust(k.x,k.y,6,70)}else{gtake(k);gbn(3,1.6)}}}
   const tw=t?b.vx>60:b.vx<-60;if(sp<260||b.z>95||!tw||k.dv||k.fl||k.sl||(b.kc&&b.kc.t===t)||(k.dvT||0)>now-1400)continue;
   const dg=Math.abs(gx-b.x);if(dg>700)continue;const tt=Math.max(.05,dg/Math.abs(b.vx)),ya=b.y+b.vy*tt;
   if(Math.abs(ya-GY)<GHW+28&&tt<1.6){k.dvT=now;gdive(k,ya,tt,b.sg)}}}
@@ -3334,6 +3334,73 @@ try{const ph=window.S&&S.cap&&S.cap.photo;if(!ph)o.textContent='مفيش صور�
 ap.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;rp(f,d=>{S.cap.photo=d;save();T('اتحفظت الصورة ✅');const im=new Image();im.onload=()=>{o.textContent='✅ صورتك المحفوظة '+im.naturalWidth+'×'+im.naturalHeight};im.src=d})})}
 }).observe(bd,{childList:true,subtree:true});
 })();
+</script>
+<script>
+/* ===== تعديلات اللعب بإيدك: سنترة / فتح مساحات / الحارس / استخلاص الكورة ===== */
+(function(){try{
+const KOR=95,HALF=FL/2;
+GBN[20]='⚽ ضربة البداية: باصي الأول';GBN[21]='🔄 بداية الشوط التاني';
+const isH=(g,p)=>g.hum[p.t]&&g.c[p.t]===p.i,cd=g=>g.cdEnd&&performance.now()<g.cdEnd;
+function koSet(g,t){const k=g.p[t*5+3];if(!k)return;g.ko={t:t,k:k,age:0,armed:0,shown:0};g.c[t]=k.i}
+/* بداية الماتش وبعد كل جون: سنترة من نص الملعب */
+const gko2=gko;gko=function(){gko2.apply(this,arguments);const g=GM;if(g&&g.mode!=='guest')koSet(g,g.cf)};
+const gS2=gStart;gStart=function(){gS2.apply(this,arguments);const g=GM;if(g&&g.mode!=='guest')koSet(g,0)};
+function koStep(g,dt){const ko=g.ko;if(!ko||g.fr>0||g.st||g.sp)return;const b=g.b,k=ko.k,wait=cd(g);
+ if(!wait)ko.age+=dt;
+ if(b.o===k)ko.armed=1;
+ if((ko.armed&&b.o!==k)||ko.age>14){g.ko=null;return}
+ if(!ko.shown&&!wait){ko.shown=1;gbn(20,2.6)}
+ const d=k.t?-1:1;
+ if(!isH(g,k)){k.x=HALF-d*12;k.y=GY;k.vx=k.vy=0;if(b.o===k&&ko.age>1.1)gpass(k,{x:d,y:0})}
+ else if(ko.age>10&&b.o===k)gpass(k,{x:d,y:0});
+ if(k.t===0&&k.x>HALF+6)k.x=HALF+6;if(k.t===1&&k.x<HALF-6)k.x=HALF-6;
+ for(const p of g.p){if(p.out||p===k)continue;
+  if(p.t===0){if(p.x>HALF-4)p.x=HALF-4}else if(p.x<HALF+4)p.x=HALF+4;
+  if(p.t!==ko.t){const dy=p.y-GY,dd=Math.hypot(p.x-HALF,dy);if(dd<KOR){const xx=Math.sqrt(Math.max(0,KOR*KOR-dy*dy));p.x=HALF+(p.t?1:-1)*Math.max(xx,4)}}}}
+/* بداية الشوط التاني */
+function halfCheck(g){if(g.half2||g.tl>g.dur*30||g.tl<=0||g.fr>0||g.st||g.sp||g.cut||g.rpl)return;
+ g.half2=1;if(g.ko){gbn(21,2.4);g.ko.shown=1;return}
+ g.cf=1;gko();if(g.ko)g.ko.shown=1;gbn(21,2.6)}
+/* الحارس ماسك الكورة بإيده، محدش ياخدها منه */
+function keepHands(g){const o=g.b.o;if(o&&o.k===0&&!o.out&&!o.fl&&!o.sl)g.b.z=20}
+const gt2=gtake;gtake=function(q){const g=GM,o=g&&g.b.o;
+ if(g&&g.mode!=='guest'&&o&&o.k===0&&!o.out&&q&&q.t!==o.t)return;
+ gt2.apply(this,arguments);
+ if(g&&q&&q.k===0&&g.b.o===q&&o!==q){try{gfxAdd('hand',q.x,q.y,18)}catch(e){}}};
+const gth2=gtackleHit;gtackleHit=function(c){const g=GM,o=g&&g.b.o;if(o&&o.k===0&&o.t!==c.t){gbn(6,1);return}return gth2.apply(this,arguments)};
+/* الكورة تشبك في رجلي لما اقرب من اللاعب اللي معاه (من غير ما ادوس احتكاك) */
+function autoStick(g,dt){const b=g.b,o=b.o;
+ for(let s=0;s<2;s++){if(!g.hum[s])continue;const c=g.p[g.c[s]];if(!c)continue;
+  if(!o||o.t===s||o.k===0||c.out||c.fl||c.sl||o.fl||o.sl||g.st||g.sp||g.ko||(o.prot||0)>performance.now()||b.og<.3){c._stk=0;continue}
+  const d=Math.hypot(o.x-c.x,(o.y-c.y)*1.4);
+  if(d<26){c._stk=(c._stk||0)+dt;
+   if(c._stk>=.2){c._stk=-.55;if(Math.random()<cl(.6+(c.r-o.r)/200,.35,.85)){gtake(c);gbn(5,1.1)}else gbn(6,.8)}}
+  else if(c._stk>0)c._stk=Math.max(0,c._stk-dt*2);else if(c._stk<0)c._stk=Math.min(0,c._stk+dt)}}
+const gs2=gstep;gstep=function(dt){const g=GM;
+ if(!g||g.mode==='guest'||g.rpl||g.cut||g.over)return gs2.apply(this,arguments);
+ if(g.b.o&&g.b.o.k===0&&!g.b.o.out)g.b.og=0;
+ const r=gs2.apply(this,arguments);
+ try{if(!cd(g)){halfCheck(g);autoStick(g,dt)}koStep(g,dt);keepHands(g)}catch(e){}
+ return r};
+/* اللاعيبة من غير الكورة بتفتح مساحة وتبعد عن المنافسين وعن خط الباص المقفول */
+function gopen(g,p,dt){const b=g.b,o=b.o,s=p.t,ad=s?-1:1;
+ p._oa=(p._oa||0)-dt;
+ if(p._oa<=0||!p._ot){p._oa=.3+Math.random()*.2;const opp=g.p.filter(q=>q.t!==s&&!q.out);if(!opp.length)return false;
+  const bx=cl(p.hx+ad*((p.k>2?330:130)+(g.tac?g.tac[s]*110:0))+(b.x-FL/2)*.45,60,FL-60),by=p.hy;let best=null,bs=-1e9;
+  for(const ox of[-90,-40,0,50,100])for(const oy of[-140,-70,0,70,140]){
+   const tx=cl(bx+ox,40,FL-40),ty=cl(by+oy,35,GWD-35),vx=tx-o.x,vy=ty-o.y,L2=vx*vx+vy*vy||1;let md=1e9,ln=1e9;
+   for(const q of opp){const d=Math.hypot(q.x-tx,(q.y-ty)*1.2);if(d<md)md=d;const t=cl(((q.x-o.x)*vx+(q.y-o.y)*vy)/L2,0,1),e=Math.hypot(o.x+vx*t-q.x,o.y+vy*t-q.y);if(e<ln)ln=e}
+   const dc=Math.hypot(vx,vy);let sc=Math.min(md,130)+Math.min(ln,70)*1.6-Math.hypot(tx-bx,ty-by)*.25-Math.hypot(tx-p.x,ty-p.y)*.12+(tx-o.x)*ad*.05;
+   if(dc<70)sc-=(70-dc)*2;if(dc>380)sc-=(dc-380)*.5;if(sc>bs){bs=sc;best=[tx,ty]}}
+  p._ot=best}
+ if(!p._ot)return false;
+ const sp=GSP*g.wx.sp*(g.mode==='bot'&&s?g.wx.df:1)*(.8+p.r/250)*.86*(g.bst&&g.bst[s]>0?g.bf[s]:1);
+ ggo(p,p._ot[0],p._ot[1],sp*1.08,dt);return true}
+const gai2=gai;gai=function(p,dt){const g=GM,b=g&&g.b;
+ if(g&&g.mode!=='guest'&&!g.ko&&p.k>0&&b.o&&b.o.t===p.t&&b.o!==p&&!p.mv&&!p.fl&&!p.sl&&!(p.dv&&p.dv.on)&&!g.sp&&!g.st){if(gopen(g,p,dt))return}
+ else if(p._ot)p._ot=null;
+ return gai2.apply(this,arguments)};
+}catch(e){console.error('patch',e)}})();
 </script>
 </body>
 </html>
