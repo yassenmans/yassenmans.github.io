@@ -1,5 +1,5 @@
 /* اللعبة بتفتح من الشبكة الأول (عشان التحديثات تظهر فورًا) ولو أوفلاين بتفتح من الكاش، والصور والأصوات بتتخزن */
-const APP='hawari-app-v30',IMGS='hawari-img-v1',SND='hawari-snd-v2';
+const APP='hawari-app-v31',IMGS='hawari-img-v1',SND='hawari-snd-v2';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(APP).then(c=>c.add('logos.js')).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(![APP,IMGS,SND].includes(k))await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;

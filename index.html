@@ -2481,7 +2481,7 @@ setLogos();
 
 <style id="hw-fit">
 html,body{height:100%;-webkit-text-size-adjust:100%;overscroll-behavior:none}
-main{max-width:480px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+main{max-width:480px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
 @media(min-width:700px){main{max-width:680px}}
 @media(min-width:1100px){main{max-width:860px}}
 #s-pl{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
@@ -3294,6 +3294,8 @@ const L=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};
 const T=m=>{try{toast(m)}catch(e){}};
 window.alert=m=>T(String(m));
 window.askC=msg=>new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000b;z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.innerHTML='<div class="mbox"><p style="color:var(--ink);font-weight:700;font-size:16px;margin:0 0 14px"></p><div class="row"><button class="main" data-y>تمام</button><button class="dark" data-n>لأ</button></div></div>';o.querySelector('p').textContent=msg;o.onclick=e=>{const y=e.target.closest('[data-y]'),n=e.target.closest('[data-n]');if(y||n||e.target===o){o.remove();res(!!y)}};document.body.appendChild(o);o.querySelector('[data-y]').focus()});
+const goFs=()=>{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)return;try{const p=f.call(e,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(x){}};
+document.addEventListener('click',()=>{if(!L('hw-nofs')&&!document.fullscreenElement&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))goFs()},true);
 const ov=navigator.vibrate&&navigator.vibrate.bind(navigator);if(ov)navigator.vibrate=p=>L('hw-nohap')?false:ov(p);
 if(window.AudioNode){const oc=AudioNode.prototype.connect;AudioNode.prototype.connect=function(d){if(L('hw-mute')&&window.AudioDestinationNode&&d instanceof AudioDestinationNode)return d;return oc.apply(this,arguments)}}
 const op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){return L('hw-mute')?Promise.resolve():op.apply(this,arguments)};
@@ -3322,14 +3324,14 @@ const tb=document.querySelector('.tabs');if(tb){const f=()=>tb.querySelectorAll(
 const bd=document.getElementById('body');
 if(bd)new MutationObserver(()=>{
 bd.querySelectorAll('table').forEach(tbl=>{if(tbl.dataset.z)return;const h=tbl.rows[0]&&tbl.rows[0].textContent||'';if(h.indexOf('نقاط')<0||h.indexOf('النادي')<0)return;tbl.dataset.z=1;const n=tbl.rows.length-1;if(n<6)return;[...tbl.rows].forEach((x,i)=>{if(i===1)x.classList.add('z1');else if(i===2||i===3)x.classList.add('z2');else if(i>n-2)x.classList.add('z3')});tbl.insertAdjacentHTML('afterend','<small class="zl">🟢 الأول · 🟡 التاني والتالت · 🔴 آخر مركزين</small>')});
-if(bd.querySelector('#asv')&&bd.querySelector('.card')&&!document.getElementById('pfx')){bd.querySelector('.card').insertAdjacentHTML('afterend','<h2>المظهر والصوت</h2><div class="card" id="pfx"><button id="pft" style="width:100%"></button><div class="row" style="margin-top:6px"><button id="pfs"></button><button id="pfh"></button></div><button id="pfd" style="width:100%;margin-top:6px"></button></div>');
+if(bd.querySelector('#asv')&&bd.querySelector('.card')&&!document.getElementById('pfx')){bd.querySelector('.card').insertAdjacentHTML('afterend','<h2>المظهر والصوت</h2><div class="card" id="pfx"><button id="pft" style="width:100%"></button><div class="row" style="margin-top:6px"><button id="pfs"></button><button id="pfh"></button></div><button id="pff" style="width:100%;margin-top:6px"></button><button id="pfd" style="width:100%;margin-top:6px"></button></div>');
 const $q=i=>document.getElementById(i),th=$q('thb'),dg=()=>$q('hwdbg');
-const u=()=>{$q('pft').textContent=(th?th.textContent+' ':'🎨 ')+'وضع الألوان (دوس للتغيير)';$q('pfs').textContent=L('hw-mute')?'🔇 الصوت: مقفول':'🔊 الصوت: شغال';$q('pfh').textContent=L('hw-nohap')?'📴 الاهتزاز: مقفول':'📳 الاهتزاز: شغال';const g=dg(),i=g&&g.querySelector('i');$q('pfd').textContent='🐞 كونسول الأخطاء ('+(i?i.textContent:'0')+')'};
+const u=()=>{$q('pft').textContent=(th?th.textContent+' ':'🎨 ')+'وضع الألوان (دوس للتغيير)';$q('pfs').textContent=L('hw-mute')?'🔇 الصوت: مقفول':'🔊 الصوت: شغال';$q('pfh').textContent=L('hw-nohap')?'📴 الاهتزاز: مقفول':'📳 الاهتزاز: شغال';$q('pff').textContent=L('hw-nofs')?'🔳 ملء الشاشة: مقفول':'⛶ ملء الشاشة: شغال';const g=dg(),i=g&&g.querySelector('i');$q('pfd').textContent='🐞 كونسول الأخطاء ('+(i?i.textContent:'0')+')'};
 const tg=k=>{try{localStorage.setItem(k,L(k)?'0':'1')}catch(e){}u()};
-$q('pft').onclick=()=>{if(th)th.click();setTimeout(u,60)};$q('pfs').onclick=()=>tg('hw-mute');$q('pfh').onclick=()=>tg('hw-nohap');$q('pfd').onclick=()=>{const g=dg();if(g)g.click();else T('الكونسول مش متاح دلوقتي')};u()}
+$q('pft').onclick=()=>{if(th)th.click();setTimeout(u,60)};$q('pff').onclick=()=>{const off=!L('hw-nofs');try{localStorage.setItem('hw-nofs',off?'1':'0')}catch(e){}if(off){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}else goFs();u()};$q('pfs').onclick=()=>tg('hw-mute');$q('pfh').onclick=()=>tg('hw-nohap');$q('pfd').onclick=()=>{const g=dg();if(g)g.click();else T('الكونسول مش متاح دلوقتي')};u()}
 if(bd.querySelector('#asv')&&bd.querySelector('#ap')&&!document.getElementById('pfp')){const ap=document.getElementById('ap');ap.insertAdjacentHTML('afterend','<small id="pfp" style="display:block;margin:4px 0 8px"></small>');const o=document.getElementById('pfp');
 try{const ph=window.S&&S.cap&&S.cap.photo;if(!ph)o.textContent='مفيش صورة محفوظة لحد دلوقتي';else{const im=new Image();im.onload=()=>{const w=im.naturalWidth;o.textContent=w<200?'⚠️ صورتك المحفوظة '+w+'×'+w+' (واطية ومتبكسلة). ارفع صورة تاني ودوس "حفظ التعديلات".':'✅ صورتك المحفوظة '+w+'×'+w};im.src=ph}}catch(e){}
-ap.addEventListener('change',()=>setTimeout(()=>T('الصورة اتجهزت. دوس "حفظ التعديلات" عشان تتحفظ'),700))}
+ap.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;rp(f,d=>{S.cap.photo=d;save();T('اتحفظت الصورة ✅');const im=new Image();im.onload=()=>{o.textContent='✅ صورتك المحفوظة '+im.naturalWidth+'×'+im.naturalHeight};im.src=d})})}
 }).observe(bd,{childList:true,subtree:true});
 })();
 </script>
