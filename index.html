@@ -579,7 +579,7 @@ function hub(note){show('s-hub');const c=me();if(tab!=='sq')selB=null;
  S.gems=S.gems||0;S.mt=S.mt||0;$('coins').innerHTML=`<span>🪙 ${S.coins}</span><span>💎 ${S.gems}</span><span>⚡ ${S.mt}</span>`;$('note').innerHTML=note?`<div class="msg">${note}</div>`:'';
  const nt=['lg','sq','mk','tr'].includes(tab)?tab:'more';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
  migrate();const un=S.inbox.filter(n=>!n.read).length;$('badge').textContent=un||'';$('bell').classList.toggle('hot',un>0);
- ({lg:vLeague,sq:vSquad,mk:vMarket,mn:vMoney,hs:vHist,ac:vAccount,ex:vExtra,hw:vHw,tr:vTour,more:vMore,gd:vGuide})[tab]();hubExtras()}
+ ({lg:vLeague,sq:vSquad,mk:vMarket,mn:vMoney,hs:vHist,ac:vAccount,ex:vExtra,hw:vHw,tr:vTour,more:vMore,gd:vGuide,pk:vPK})[tab]();hubExtras()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;hub()}};
 const clr=()=>{$('body').onclick=null;$('body').onchange=null};
 
@@ -598,7 +598,7 @@ function vLeague(){clr();const o=order();let nm='';
  if($('ns'))$('ns').onclick=()=>{endSeason();S.coins+=S.prize;newSeason();setObjective();save();hub('بدأ موسم جديد وخدت '+S.prize+' عملة')}}
 let selB=null,sheetI=null;
 const MINP={GK:2,DEF:4,MID:5,ATT:3};
-const short=n=>{if(/[\u0600-\u06ff]/.test(n))return n;const w=n.trim().split(/\s+/);return w.length>2&&w[w.length-2].length<=3?w.slice(-2).join(' '):w[w.length-1]};
+const short=n=>{n=dn(n);if(/[\u0600-\u06ff]/.test(n))return n;const w=n.trim().split(/\s+/);return w.length>2&&w[w.length-2].length<=3?w.slice(-2).join(' '):w[w.length-1]};
 const arrow=p=>p.form>0?'<i class="fa up">↑</i>':p.form<0?'<i class="fa dn">↓</i>':'';
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 const stBadge=p=>!p?'':p.inj>0?'<i class="sb2">🤕</i>':p.sus>0?'<i class="sb2">🟥</i>':(p.fit??100)<60?'<i class="sb2">🔋</i>':'';
@@ -792,14 +792,14 @@ async function startMatch(pair){if(!pair[2])PEND=null;
  if(my.some(p=>!p)){alert('مفيش لاعيبة كفاية متاحين');return}
  X={pair,oid,o,home:pair[0]===S.myId,A:{pl:my,slots:F[S.fm]},B:{pl:bestXI(o.players,F['4-4-2']),slots:F['4-4-2']},min:0,ga:0,gb:0,tac:'bal',tb:'bal',press:false,
   pos:[0,0],sh:[0,0],ms:600,log:[],over:false,bonus:capLv()/100+(my.some(p=>p.id===S.captain)?.01:0)+(pair[0]===S.myId?TK[S.ticket].b:0),friendly:!!pair[2],half:false,paused:false,skip:false,s:{},goals:[],played:new Set(my.map(p=>p.id)),subs:3,yc:{},ca:0,ev:[],cnt:{g:[0,0],yc:[0,0],rc:[0,0],off:[0,0],fl:[0,0],co:[0,0],sv:[0,0],pm:[0,0]}};
- show('s-match');whistle();$('cA').innerHTML=crest(me(),36)+`<span>${me().n}</span>`;$('cB').innerHTML=crest(o,36)+`<span>${o.n}</span>`;
+ X.dup=PKdup();show('s-match');whistle();$('cA').innerHTML=crest(me(),36)+`<span>${me().n}</span>`;$('cB').innerHTML=crest(o,36)+`<span>${o.n}</span>`;
  [...$('tac').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='bal'));$('press').textContent='ضغط عالي: لا';$('end').innerHTML='';
  subsUI();sync();clearInterval(timer);timer=setInterval(tick,X.ms)}
 function subsUI(){const so=$('so'),keep=so.value,m=me().players;
- so.innerHTML=X.A.pl.map((p,i)=>p.red?'':`<option value="${i}">خروج: ${PN[X.A.slots[i]]} - ${p.n}</option>`).join('');
+ so.innerHTML=X.A.pl.map((p,i)=>p.red?'':`<option value="${i}">خروج: ${PN[X.A.slots[i]]} - ${dn(p.n)}</option>`).join('');
  if([...so.options].some(o=>o.value===keep))so.value=keep;
  const i=+so.value,pos=X.A.slots[i],bench=so.options.length?m.filter(p=>avail(p)&&!X.played.has(p.id)&&p.pos===pos):[];
- $('si').innerHTML=bench.length?bench.map(p=>`<option value="${p.id}">دخول: ${p.r} ${p.n}</option>`).join(''):'<option value="">مفيش بديل في نفس المركز</option>';
+ $('si').innerHTML=bench.length?bench.map(p=>`<option value="${p.id}">دخول: ${p.r} ${dn(p.n)}</option>`).join(''):'<option value="">مفيش بديل في نفس المركز</option>';
  $('sb').textContent=`تبديل (متبقي ${X.subs})`;$('sb').disabled=X.subs<1||!bench.length||X.over;
  $('mpitch').innerHTML=pitchHTML(X.A.pl,X.A.slots,me().c1,{H:80,selI:so.options.length?i:-1})}
 $('so').onchange=subsUI;
@@ -809,7 +809,7 @@ $('sb').onclick=()=>{const i=+$('so').value,inP=me().players.find(p=>p.id===$('s
 const st_=id=>X.s[id]||(X.s[id]={g:0,a:0,sv:0,yc:0,rc:0});
 function pickScorer(s){const w=s.pl.map((p,i)=>p.red?0:s.slots[i]==='ATT'?3:s.slots[i]==='MID'?1.5:s.slots[i]==='DEF'?.3:0);let r=Math.random()*w.reduce((a,b)=>a+b,0);
  for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return s.pl[i]}return s.pl[10]}
-function say(t,k,mine){X.log.unshift(`${X.min}' ${t}`);X.log=X.log.slice(0,8);if(k){X.ev.push({m:X.min,k,t,my:!!mine});if(X.cnt[k])X.cnt[k][mine?0:1]++}}
+function say(t,k,mine){t=dnT(t);X.log.unshift(`${X.min}' ${t}`);X.log=X.log.slice(0,8);if(k){X.ev.push({m:X.min,k,t,my:!!mine});if(X.cnt[k])X.cnt[k][mine?0:1]++}}
 function tick(){if(X.paused||X.over)return;X.min++;if(momTry())return;
  const a=stats(X.A.pl,X.A.slots,X.bonus),b=oppB();if(X.min===60)X.tb=pk(['att','def','bal']);
  const ta=X.tac==='att'?[1.12,.9]:X.tac==='def'?[.9,1.12]:[1,1],tb=X.tb==='att'?[1.1,.92]:X.tb==='def'?[.92,1.1]:[1,1];
@@ -842,7 +842,8 @@ function detailsHTML(){const c=X.cnt,pos=Math.round(X.pos[0]/((X.pos[0]+X.pos[1]
  return`<div class="card"><b>📊 تفاصيل الماتش</b><table style="width:100%;margin-top:6px"><tr><td><small>${me().n}</small></td><td></td><td style="text-align:left"><small>${X.o.n}</small></td></tr>`+
  r('أهداف',X.ga,X.gb)+r('استحواذ',pos+'%',(100-pos)+'%')+r('تسديدات',X.sh[0],X.sh[1])+r('تصديات الحارس',c.sv[0],c.sv[1])+r('🟨 إنذارات',c.yc[0],c.yc[1])+r('🟥 طرد',c.rc[0],c.rc[1])+r('🚩 تسلل',c.off[0],c.off[1])+r('أخطاء',c.fl[0],c.fl[1])+r('ركنيات',c.co[0],c.co[1])+`</table></div>`+
  `<div class="card"><b>🕒 أحداث الماتش</b>`+(ev.length?ev.map(e=>`<div style="display:flex;gap:8px;padding:5px 6px;margin-top:4px;border-inline-start:3px solid ${e.my?'var(--me)':'#888'}"><b style="min-width:34px">${e.m}'</b><span>${e.t}</span></div>`).join(''):'<small>ماتش هادي من غير أحداث</small>')+`</div>`}
-function finish(){if(X.done)return;X.done=1;whistle();clearInterval(timer);X.over=true;X.paused=false;closeM();subsUI();
+function finish(){if(X.done)return;if(X.ga===X.gb&&!X.pkd){X.pkd=1;PKafter();return}finish2()}
+function finish2(){if(X.done)return;X.done=1;whistle();clearInterval(timer);X.over=true;X.paused=false;closeM();subsUI();
  const w=X.ga>X.gb,d=X.ga===X.gb,l=X.gb>X.ga,cs0=X.gb===0,m=me(),res=w?'فوز':d?'تعادل':'خسارة';
  const share=`${m.n} ${X.ga} - ${X.gb} ${X.o.n} في لعبة الكابتن ⚽`;
  if(X.friendly&&PEND){cupFinish(w,d);return}
@@ -1175,7 +1176,7 @@ function oppB(){const b=stats(X.B.pl,X.B.slots),k=oppK();return{...b,atk:b.atk*k
 /* لحظات حاسمة: انت اللي بتلعبها بإيدك */
 function momTry(){if(X.min<4||X.min>87||Math.abs(X.min-45)<2||X.skip||(X.mc||0)>=4||Math.random()>.05)return false;
  X.mc=(X.mc||0)+1;X.paused=true;const mine=Math.random()<.6,sc=pickScorer(mine?X.A:X.B),w=Math.max(9,22-1.5*(S.ws||0)),z=12+rnd(Math.round(76-w)),el=document.createElement('div');el.id='mom';
- el.innerHTML=`<div class="mbox"><b>${mine?'⚡ فرصة خطيرة!':'🚨 خطر على مرماك!'}</b><p>${mine?sc.n+' لوحده قدام المرمى. دوس لما العلامة تبقى في الأخضر':'هجمة خطيرة من '+X.o.n+'. اقفل عليهم في الوقت المظبوط'}</p><div class="mbar"><i class="mz" style="left:${z}%;width:${w}%"></i><i class="mk" id="mkk"></i></div><button class="main" id="mgo">${mine?'سدد!':'تدخّل!'}</button></div>`;
+ el.innerHTML=`<div class="mbox"><b>${mine?'⚡ فرصة خطيرة!':'🚨 خطر على مرماك!'}</b><p>${mine?dn(sc.n)+' لوحده قدام المرمى. دوس لما العلامة تبقى في الأخضر':'هجمة خطيرة من '+X.o.n+'. اقفل عليهم في الوقت المظبوط'}</p><div class="mbar"><i class="mz" style="left:${z}%;width:${w}%"></i><i class="mk" id="mkk"></i></div><button class="main" id="mgo">${mine?'سدد!':'تدخّل!'}</button></div>`;
  document.body.appendChild(el);const mk=el.querySelector('#mkk'),t0=performance.now();let pos=0,raf,done=false;
  const loop=t=>{pos=50+50*Math.sin((t-t0)/170);mk.style.left=pos+'%';raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
  const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);const dd=Math.abs(pos-(z+w/2)),q=dd<=w/2?2:dd<=w/2+14?1:0;X.sh[mine?0:1]++;
@@ -1200,7 +1201,7 @@ function cupAdvance(win,sc){const C=S.cup,n=C.al.length,nx=[],ls=[];
   else msg=`✅ عديت ${CRN[n]||'الدور'} (${sc}). +🪙${pz}. الدور الجاي: ${CRN[nx.length]||''}`}
  else{C.st='out';S.coins+=40;C.got+=40;msg=`❌ خرجت من الكأس (${sc}). عزاء +🪙40`}
  save();return msg}
-function cupFinish(w,d){PEND=null;let win=w,pen='';if(d){win=Math.random()<.5+(cs(me()).atk-cs(X.o).atk)/400;pen=win?' · فزت بركلات الترجيح 🎯':' · خسرت بركلات الترجيح'}
+function cupFinish(w,d){PEND=null;let win=w,pen='';if(d){win=X.pkRes?X.pkRes.win:Math.random()<.5+(cs(me()).atk-cs(X.o).atk)/400;pen=win?' · فزت بركلات الترجيح 🎯':' · خسرت بركلات الترجيح'}
  const r=cupAdvance(win,X.ga+'-'+X.gb);
  $('end').innerHTML=`<div class="msg">${r}${pen}</div>${detailsHTML()}<button class="main" id="bk">كمّل في البطولات</button>`;$('bk').onclick=()=>{tab='tr';hub()}}
 function vTour(){clr();cupEnsure();const C=S.cup,n=C.al.length,hh=Math.max(0,Math.floor(((C.id+1)*CUPLEN-Date.now())/36e5)),tl=hh>=24?`${Math.floor(hh/24)} يوم و ${hh%24} ساعة`:`${hh} ساعة`;
@@ -1215,7 +1216,7 @@ function vTour(){clr();cupEnsure();const C=S.cup,n=C.al.length,hh=Math.max(0,Mat
  const b=$('cplay');if(b)b.onclick=()=>{const i=C.al.indexOf(S.myId),oid=C.al[i%2?i-1:i+1];PEND={k:'cup',xb:.015*(4-Math.log2(C.al.length))};startMatch([S.myId,oid,true])}}
 
 /* قائمة المزيد + الدليل */
-function vMore(){clr();const it=[['gd','📖','دليل اللعبة','اتعلم اللعبة ماشية إزاي'],['mn','💰','الأرباح','رعاة ومهام ومكافآت'],['hw','🏘️','حواري','تحدّى كباتن شارعك'],['hs','📜','السجل','نتايج وتقارير الماتشات'],['ac','👤','حسابي','بياناتك وإعداداتك'],['ex','✨','إضافات','حاجات زيادة']];
+function vMore(){clr();const it=[['gd','📖','دليل اللعبة','اتعلم اللعبة ماشية إزاي'],['mn','💰','الأرباح','رعاة ومهام ومكافآت'],['hw','🏘️','حواري','تحدّى كباتن شارعك'],['hs','📜','السجل','نتايج وتقارير الماتشات'],['ac','👤','حسابي','بياناتك وإعداداتك'],['ex','✨','إضافات','حاجات زيادة'],['pk','🥅','ضربات جزاء','العب ركلات ترجيح مع صاحبك']];
  $('body').innerHTML=`<h2>القائمة</h2><div class="mg">${it.map(x=>`<button data-go="${x[0]}"><i>${x[1]}</i><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div>`}
 function vGuide(){clr();const g=(t,b,o)=>`<details ${o?'open':''}><summary>${t}</summary>${b}</details>`;
  $('body').innerHTML=`<h2>اللعبة ماشية إزاي؟</h2><div class="card"><div class="st"><b class="n">1</b><span><b>العب الجولة</b><br>من تبويب الدوري دوس "العب". الماتش بيمشي لوحده وانت بتختار التكتيك والتبديلات.</span></div><div class="st"><b class="n">2</b><span><b>العب اللحظات الحاسمة</b><br>وسط الماتش بتظهر فرصة أو هجمة. دوس في الوقت المظبوط عشان تسجل أو تدافع.</span></div><div class="st"><b class="n">3</b><span><b>حوّل الفلوس لقوة</b><br>اشتري لاعيبة وطوّر الملعب ودرّب فريقك، وكل ماتش بيزود خبرة اللاعيبة.</span></div><div class="st"><b class="n">4</b><span><b>العب البطولات</b><br>الدوري موسم كامل، وكأس الحواري بيتجدد كل 3 أيام بجوايز وكاس.</span></div></div>
@@ -1226,7 +1227,7 @@ function vGuide(){clr();const g=(t,b,o)=>`<details ${o?'open':''}><summary>${t}<
  ${g('💰 الفلوس','<p>الفلوس بتيجي من نتايج الماتشات وأداء اللاعيبة والرعاة والمكافأة اليومية والمهام. هي قليلة ومحسوبة، فاصرفها على اللي هيفرق.</p>')}
  ${g('🔥 صعوبة اللعبة','<p>كل ما تكسب ورا بعض الخصوم بيقووا. لو خسرت الصعوبة بترجع تهدى. وكل موسم جديد أصعب من اللي قبله.</p>')}`}
 function hubExtras(){const b=$('body');
- if(['mn','hw','hs','ac','ex','gd'].includes(tab))b.insertAdjacentHTML('afterbegin','<button class="back" data-go="more">→ رجوع للقائمة</button>');
+ if(['mn','hw','hs','ac','ex','gd','pk'].includes(tab))b.insertAdjacentHTML('afterbegin','<button class="back" data-go="more">→ رجوع للقائمة</button>');
  if(tab==='lg')b.insertAdjacentHTML('afterbegin','<button class="card top" data-go="mn" style="width:100%"><b>💰 المكافأة اليومية والمهام والأرباح</b><span>←</span></button>');
  if(tab==='lg'&&!S.gdSeen)b.insertAdjacentHTML('afterbegin','<div class="card al"><b>👋 أول مرة هنا؟</b><p>اتعلم اللعبة ماشية إزاي في دقيقة.</p><div class="row"><button class="dark" data-go="gd">اتعلم اللعبة</button><button data-hide="1">إخفاء</button></div></div>')}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='gd')S.gdSeen=1;tab=g.dataset.go;hub();return}
@@ -3287,7 +3288,7 @@ const v1=vSquad;vSquad=function(){v1.apply(this,arguments);try{const a=$('adv')|
 .fc::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,#fff8 0,#fff0 45%,#0002 100%);pointer-events:none}
 .fc .r{font-size:36px;text-shadow:0 1px 0 #fff7}.fc .p{top:48px;font-size:13px}.fc .nm2{font-size:17px;border-bottom:2px solid #0003;margin-top:8px}
 .fc .sg{font-size:13px;gap:4px 10px;margin-top:2px}.fc .sg b{font-size:15px}
-</style>
+#pko{position:fixed;inset:0;z-index:70;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}.pkb{width:100%;max-width:440px;background:var(--card);border-radius:22px;padding:14px;text-align:center}.pkh{display:flex;justify-content:space-between;align-items:center;gap:6px}.pkh span{font-size:28px;font-weight:800;direction:ltr}#pkd{font-size:13px;margin:4px 0;line-height:1.5}#pkg{position:relative;width:100%;aspect-ratio:1.7;background:linear-gradient(#2e8b4a,#1f6b37);border-radius:14px;touch-action:none;overflow:hidden;direction:ltr;margin:8px 0;user-select:none}#pkf{position:absolute;left:12%;top:12%;width:76%;height:58%;border:4px solid #fff;border-bottom:0;background:repeating-linear-gradient(45deg,#ffffff22 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#ffffff22 0 2px,transparent 2px 9px)}#pkg i{position:absolute;font-style:normal;font-size:30px;transform:translate(-50%,-50%);transition:left .55s ease-out,top .55s ease-out;pointer-events:none}#pkm{font-size:24px!important;transition:none!important}</style>
 <script>
 (function(){
 const L=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}};
@@ -3401,6 +3402,74 @@ const gai2=gai;gai=function(p,dt){const g=GM,b=g&&g.b;
  else if(p._ot)p._ot=null;
  return gai2.apply(this,arguments)};
 }catch(e){console.error('patch',e)}})();
+</script>
+<script>/* ===== ضربات الجزاء + أسماء اللاعيبة من غير تواريخ ===== */
+function dnBase(n){return String(n).replace(/\s*\([^)]*\b(?:19|20)\d{2}[^)]*\)\s*/g,' ').trim()}
+function dn(n){return typeof X!=='undefined'&&X&&X.dup&&!X.done?(X.dup.has(dnBase(n))?n:dnBase(n)):n}
+function dnT(t){if(!X||!X.dup||X.done)return t;[...X.A.pl,...X.B.pl,...me().players].forEach(p=>{if(p&&p.n){const b=dnBase(p.n);if(b!==p.n&&!X.dup.has(b))t=t.split(p.n).join(b)}});return t}
+function PKdup(){const m=new Map();[X.A.pl,X.B.pl,me().players,X.o.players||[]].forEach(a=>a.forEach(p=>p&&m.set(p.id||p.n,p)));const c={};m.forEach(p=>{const b=dnBase(p.n);c[b]=(c[b]||0)+1});return new Set(Object.keys(c).filter(k=>c[k]>1))}
+const PKgs=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())},PKr=(a,b)=>a+Math.random()*(b-a);
+const PKord=l=>l.filter(p=>p&&!p.red).slice().sort((a,b)=>({ATT:0,MID:1,DEF:2,GK:3}[a.pos]||0)-({ATT:0,MID:1,DEF:2,GK:3}[b.pos]||0));
+function PKrun(c){
+ const n=c.n,R=c.R||19,first=c.first||0,nm=c.names,my=c.me,st={sc:[0,0],t:[0,0],i:0,h:[[],[]],pt:null,lock:0,over:0,iv:0,last:null,busy:0};
+ const o=document.createElement('div');o.id='pko';
+ o.innerHTML=`<div class="pkb"><div class="pkh"><b>${esc(nm[0])}</b><span id="pks">0 - 0</span><b>${esc(nm[1])}</b></div><div id="pkd"></div><p id="pkt"></p><div id="pkg"><div id="pkf"></div><i id="pkk" style="left:50%;top:50%">🧤</i><i id="pkl" style="left:50%;top:92%">⚽</i><i id="pkm" style="display:none">🎯</i></div><button class="main" id="pkc" disabled></button>${c.must?'':'<button id="pkq" style="width:100%;margin-top:6px">خروج</button>'}</div>`;
+ document.body.appendChild(o);const q=s=>o.querySelector(s),g=q('#pkg'),K=q('#pkk'),B=q('#pkl'),M=q('#pkm'),C=q('#pkc'),T=q('#pkt');
+ const X0=x=>Math.max(4,Math.min(96,12+x*.76)),Y0=y=>Math.max(4,Math.min(72,12+y*.58)),put=(e,p)=>{e.style.left=X0(p.x)+'%';e.style.top=Y0(p.y)+'%'};
+ const dots=()=>{q('#pkd').innerHTML=[0,1].map(s=>`<div>${Array.from({length:Math.max(n,st.h[s].length)},(_,k)=>st.h[s][k]||'⚪').join(' ')}</div>`).join('');q('#pks').textContent=st.sc[0]+' - '+st.sc[1]};
+ const stop=()=>{st.over=1;clearInterval(st.iv);o.remove()};
+ const lab=p=>p?(c.must?dn(p.n):dnBase(p.n)):'';
+ const turn=()=>{if(st.over)return;const sh=(st.i%2)^first,mine=sh===my;st.mine=mine;st.pt=null;st.lock=0;st.busy=0;M.style.display='none';
+  [K,B].forEach(e=>e.style.transition='none');K.style.left='50%';K.style.top='50%';B.style.left='50%';B.style.top='92%';g.offsetWidth;[K,B].forEach(e=>e.style.transition='');
+  st.kp=c.kick?c.kick(sh,st.t[sh]):null;
+  T.innerHTML=mine?`🎯 دورك تسدد${st.kp?' ('+esc(lab(st.kp))+')':''}! دوس على المكان اللي عايزه (قرّب من الزوايا بس خد بالك من القائم)`:`🧤 ${esc(nm[sh])} هيسدد${st.kp?' ('+esc(lab(st.kp))+')':''}! دوس على المكان اللي هترمي عليه`;
+  C.textContent=mine?'سدد!':'ارتمي!';C.disabled=true;dots()};
+ g.onpointerdown=e=>{if(st.lock||st.over)return;const r=g.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*100,py=Math.min(70,(e.clientY-r.top)/r.height*100);
+  st.pt={x:Math.round((px-12)/.76*10)/10,y:Math.round((py-12)/.58*10)/10};if(!st.mine){st.pt.x=Math.max(0,Math.min(100,st.pt.x));st.pt.y=Math.max(0,Math.min(100,st.pt.y))}
+  M.style.display='block';put(M,st.pt);C.disabled=false};
+ const aiGk=()=>{const r=Math.random();let p={x:r<.38?PKr(10,32):r<.76?PKr(68,90):PKr(40,60),y:PKr(30,85)};if(st.last&&Math.random()<.25)p={x:st.last.x+PKgs()*6,y:st.last.y+PKgs()*8};return p};
+ const aiShot=()=>{const r=Math.random(),sd=2.2+(100-(st.kp?st.kp.r:75))*.09;return{x:(r<.4?PKr(8,30):r<.8?PKr(70,92):PKr(35,65))+PKgs()*sd,y:PKr(12,82)+PKgs()*sd*.8}};
+ const play=(s,gk)=>{if(st.busy&&st.played===st.i)return;st.busy=1;st.played=st.i;const sh=(st.i%2)^first;let k='goal';
+  if(s.y<0||s.x<0||s.x>100)k='out';else if(Math.min(s.x,100-s.x,s.y)<2.2)k='post';else if(((s.x-gk.x)/R)**2+((s.y-gk.y)/(R*1.4))**2<1)k='save';
+  M.style.display='none';put(B,s);put(K,gk);if(sh===my)st.last=s;
+  const goal=k==='goal';if(goal)st.sc[sh]++;st.h[sh].push(goal?'⚽':'❌');st.t[sh]++;
+  T.innerHTML=`<b style="font-size:20px">${goal?'⚽ جووووون!':k==='save'?'🧤 الحارس صدّها!':k==='post'?'😱 القائم!':s.y<0?'🚀 فوق العارضة':'↗️ برا المرمى'}</b>`;dots();
+  try{if(goal)(sh===my?cheer:oppGoal)()}catch(e){}
+  setTimeout(()=>{if(st.over)return;const[a,b]=st.t,[x,y]=st.sc;const end=(a<=n&&b<=n)?(x>y+n-b||y>x+n-a):(a===b&&x!==y);if(end)fin();else{st.i++;turn()}},1900)};
+ const fin=()=>{const w=st.sc[0]>st.sc[1]?0:1,win=w===my,r={win,sc:[st.sc[my],st.sc[1-my]]};clearInterval(st.iv);st.over=1;C.style.display='none';
+  T.innerHTML=`<b style="font-size:22px">${win?'🏆 فزت':'💔 خسرت'} ${r.sc[0]} - ${r.sc[1]}</b>`;const bq=q('#pkq');if(bq)bq.remove();
+  const ok=document.createElement('button');ok.className='main';ok.textContent='تمام';ok.onclick=()=>{o.remove();c.onEnd&&c.onEnd(r)};q('.pkb').appendChild(ok)};
+ C.onclick=async()=>{if(!st.pt||st.lock)return;st.lock=1;C.disabled=true;let shot,gk;const i=st.i;
+  if(st.mine){const sd=2.2+(100-(st.kp?st.kp.r:75))*.09;shot={x:Math.round((st.pt.x+PKgs()*sd)*10)/10,y:Math.round((st.pt.y+PKgs()*sd*.8)*10)/10};if(c.mode==='ai')gk=aiGk()}
+  else{gk=st.pt;if(c.mode==='ai')shot=aiShot()}
+  if(c.mode==='ai')return play(shot,gk);
+  await fj('pk/'+c.room+'/k'+i+'/'+(st.mine?'s':'g'),'PUT',st.mine?shot:gk);T.innerHTML='⏳ مستني صاحبك يختار...';
+  clearInterval(st.iv);st.iv=setInterval(async()=>{if(st.over)return;const r=await fj('pk/'+c.room);if(!r)return;if(r.x){stop();toast('صاحبك خرج من الغرفة');return}const k=r['k'+i];if(k&&k.s&&k.g&&st.i===i&&st.played!==i){clearInterval(st.iv);play(k.s,k.g)}},800)};
+ const bq=q('#pkq');if(bq)bq.onclick=()=>{if(c.mode==='net')fj('pk/'+c.room+'/x','PUT',1);stop()};
+ turn()}
+function PKafter(){clearInterval(timer);X.over=true;X.paused=false;closeM();whistle();
+ const o=document.createElement('div');o.id='pko';o.innerHTML=`<div class="pkb"><b style="font-size:22px">⚖️ تعادل ${X.ga} - ${X.gb}</b><p>الماتش هيتحسم بضربات ترجيح، وانت اللي بتتحكم في الشوط والارتماء.</p><button class="main" id="pkgo">يلا</button></div>`;document.body.appendChild(o);
+ o.querySelector('#pkgo').onclick=()=>{o.remove();const cup=!!(X.friendly&&PEND),L0=PKord(X.A.pl),L1=PKord(X.B.pl);
+  PKrun({mode:'ai',must:1,n:5,first:Math.random()<.5?0:1,R:19,me:0,names:[me().n,X.o.n],kick:(s,k)=>{const l=s===0?L0:L1;return l[k%l.length]},
+   onEnd(r){X.pkRes=r;finish2();if(r.win&&!cup){S.coins+=60;save()}$('end').insertAdjacentHTML('afterbegin',`<div class="msg">🥅 ضربات الترجيح: ${r.win?'فزت':'خسرت'} ${r.sc[0]}-${r.sc[1]}${r.win&&!cup?' · +60 كوين':''}</div>`)}})}}
+function PKopts(){const sel=(id,a,d)=>`<select id="${id}">${a.map(x=>`<option value="${x[0]}" ${x[0]==d?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+ return `<small>عدد الركلات لكل فريق</small>${sel('pkn',Array.from({length:10},(_,i)=>[i+1,i+1+' ركلات']),5)}<small>مين يسدد الأول</small>${sel('pkf1',[[0,'أنا'],[1,'صاحبي / المنافس']],0)}<small>حجم الحارس</small>${sel('pkr',[[14,'صغير'],[19,'عادي'],[24,'كبير']],19)}`}
+function vPK(){clr();$('body').innerHTML=`<h2>🥅 ضربات جزاء</h2><div class="card"><b>إعدادات الجولة</b>${PKopts()}<button class="main" id="pkmk" style="margin-top:8px">🔗 اعمل غرفة وابعتها لصاحبك</button><button class="dark" id="pkai" style="width:100%;margin-top:6px">🤖 تدريب ضد الكمبيوتر</button></div><div class="card"><b>صاحبك بعتلك كود؟</b><input id="pkcode" maxlength="6" placeholder="كود الغرفة" style="text-transform:uppercase"><button class="main" id="pkjn" style="margin-top:6px">ادخل الغرفة</button></div><div id="pkst"></div>`;
+ $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=id=>+$(id).value;
+  if(b.id==='pkai')PKai(g('pkn'),g('pkf1'),g('pkr'));else if(b.id==='pkmk')PKmake(g('pkn'),g('pkf1'),g('pkr'));else if(b.id==='pkjn')PKjoin($('pkcode').value.trim().toUpperCase())}}
+const PKmine=()=>{fixLineup();return PKord(myXI())};
+function PKai(n,first,R){const m=me(),o=S.clubs.filter(c=>c.id!==S.myId)[rnd(S.clubs.length-1)]||S.xc;if(o.players.length<11)pad(o,o.players);const L0=PKmine(),L1=PKord(bestXI(o.players,F['4-4-2']));
+ PKrun({mode:'ai',n,first,R,me:0,names:[m.n,o.n],kick:(s,k)=>{const l=s===0?L0:L1;return l[k%l.length]},onEnd:r=>toast((r.win?'فزت ':'خسرت ')+r.sc[0]+'-'+r.sc[1])})}
+async function PKmake(n,first,R){const id=Math.random().toString(36).slice(2,6).toUpperCase(),url=location.origin+location.pathname+'?pk='+id,box=$('pkst');
+ await fj('pk/'+id,'PUT',{n,f:first,R,h:{t:me().n,c:S.cap.n},t:Date.now()});
+ box.innerHTML=`<div class="card"><b>كود الغرفة: ${id}</b><p>ابعته لصاحبك (${n} ركلات)</p><button class="dark" id="pksh" style="width:100%">📤 ابعت الرابط</button><small>⏳ مستني صاحبك يدخل...</small></div>`;
+ $('pksh').onclick=()=>{const t='تعالى نلعب ضربات جزاء! كود الغرفة: '+id;if(navigator.share)navigator.share({text:t,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+url).then(()=>toast('اتنسخ الرابط'))};
+ const iv=setInterval(async()=>{if(!$('pkst')||$('pkst')!==box){clearInterval(iv);return}const g=await fj('pk/'+id+'/g');if(g){clearInterval(iv);PKrun({mode:'net',room:id,n,first,R,me:0,names:[me().n,g.t||'صاحبك'],kick:(s,k)=>{if(s!==0)return null;const l=PKmine();return l[k%l.length]},onEnd:r=>toast((r.win?'فزت ':'خسرت ')+r.sc[0]+'-'+r.sc[1])})}},1500)}
+async function PKjoin(code){if(!code)return toast('اكتب الكود');const r=await fj('pk/'+code);if(!r||!r.n)return toast('الكود غلط أو الغرفة اتقفلت');if(r.g)return toast('الغرفة فيها لاعب بالفعل');
+ await fj('pk/'+code+'/g','PUT',{t:me().n,c:S.cap.n});
+ PKrun({mode:'net',room:code,n:r.n,first:r.f,R:r.R,me:1,names:[(r.h||{}).t||'صاحبك',me().n],kick:(s,k)=>{if(s!==1)return null;const l=PKmine();return l[k%l.length]},onEnd:x=>toast((x.win?'فزت ':'خسرت ')+x.sc[0]+'-'+x.sc[1])})}
+if(Q.get('pk')){localStorage.setItem('pk-pend',Q.get('pk').toUpperCase());history.replaceState(null,'',location.pathname)}
+setInterval(()=>{const m=localStorage.getItem('pk-pend');if(m&&S&&S.myId&&!document.getElementById('pko')&&!(typeof X!=='undefined'&&X&&!X.over&&document.getElementById('s-match').classList.contains('on'))){localStorage.removeItem('pk-pend');PKjoin(m)}},2000);
 </script>
 </body>
 </html>
