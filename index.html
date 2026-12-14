@@ -295,7 +295,9 @@ tr.z3 td:first-child{box-shadow:inset -4px 0 0 var(--bad)}
 .fm5 i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 1px;background:var(--line)}
 .fm5 i.W{background:var(--me)}
 .fm5 i.D{background:#9aa7a0}
-.fm5 i.L{background:var(--bad)}</style>
+.fm5 i.L{background:var(--bad)}#thb,#hwdbg{display:none!important}
+main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+</style>
 </head>
 <body>
 <div id="splash"><img id="spl" alt="حواري العجمي"><div class="ld"><i></i></div></div>
@@ -536,11 +538,11 @@ async function claimClub(lg,id,old){if(!CLAIMS_URL)return true;
  try{const u=`${CLAIMS_URL}/claims/${lg}/${id}.json`,g=await fetch(u,{headers:{'X-Firebase-ETag':'true'}}),et=g.headers.get('ETag'),cur=await g.json();if(cur&&cur!==UID)return false;
   const w=await fetch(u,{method:'PUT',headers:{'if-match':et||'null_etag'},body:JSON.stringify(UID)});if(!w.ok)return false;if(old&&old!==id)fetch(`${CLAIMS_URL}/claims/${lg}/${old}.json`,{method:'DELETE'});return true}catch(e){return null}}
 function lockClubs(){claimsGet($('rg').value).then(m=>{if(!m)return;[...$('clubs').children].forEach(b=>{const o=m[b.dataset.id];if(o&&o!==UID){b.disabled=true;b.insertAdjacentHTML('beforeend','<small>🔒 محجوز</small>')}})})}
-const rp=(f,cb)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,96,96);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)};
+const rp=(f,cb)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.imageSmoothingQuality='high';x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);cb(c.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(f)};
 let photo='';
 $('ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
-  x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,96,96);photo=c.toDataURL('image/jpeg',.7)};im.src=r.result};r.readAsDataURL(f)};
+ r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+  x.imageSmoothingQuality='high';x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);photo=c.toDataURL('image/jpeg',.85)};im.src=r.result};r.readAsDataURL(f)};
 function showClubs(){pickId=null;setTimeout(lockClubs,0);$('go').disabled=true;
  $('clubs').innerHTML=LGc.map(c=>`<button data-id="${c.id}">${crest(c,36)}<span>${c.n}</span></button>`).join('')}
 $('clubs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickId=b.dataset.id;$('go').disabled=false;[...$('clubs').children].forEach(x=>x.classList.toggle('on',x===b))};
@@ -929,10 +931,10 @@ function preMatch(){const today=new Date().toDateString();if(S.fr.d!==today)S.fr
   h+=`<details><summary>🕵️ تقرير المنافس</summary>${[['الهجوم','atk'],['الوسط','mid'],['الدفاع','def']].map(r=>`<div class="top"><span>${r[0]}</span><b>إنت ${Math.round(a[r[1]])} · هما ${Math.round(b[r[1]])}</b></div>`).join('')}${star?`<div class="pl" style="margin-top:6px">${av(star,o.c1,40)}<span>خد بالك من <b>${star.n}</b> (${star.r})</span></div>`:''}<p>${f(a)>=f(b)+3?'إنت الأقوى، العب هجوم.':f(b)>=f(a)+3?'هما أقوى، ابدأ بدفاع.':'ماتش متكافئ.'}</p></details>
   <div class="card"><b>🔮 توقّع النتيجة</b> <small>(صح = 🪙120)</small><div class="row">${['فوز','تعادل','خسارة'].map(r=>`<button data-pr="${r}" class="${S.pred===r?'on':''}">${r}</button>`).join('')}</div></div>`+
   (out.length?`<div class="card al bad">🚑 غايبين عن الماتش: ${out.map(p=>p.n).join('، ')}</div>`:'')}
- h+=`<div class="card"><b>🤝 ماتش ودي</b> <small>(فاضل ${3-S.fr.n} النهارده)</small><div class="row"><select id="fro">${S.clubs.filter(c=>c.id!==S.myId).map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select><button class="dark" id="frb" style="flex:0 0 auto" ${S.fr.n<3?'':'disabled'}>العب</button></div></div>`;
+ h+=`<div class="card"><b>🤝 ماتش ودي</b> <small>(فاضل ${3-S.fr.n} النهارده)</small><div class="row"><select id="fro">${S.clubs.filter(c=>c.id!==S.myId).map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select><button class="dark" id="frm" style="flex:0 0 auto" ${S.fr.n<3?'':'disabled'}>العب</button></div></div>`;
  return h}
 function bindPre(){document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{S.pred=S.pred===b.dataset.pr?'':b.dataset.pr;save();hub()});
- if($('frb'))$('frb').onclick=()=>{S.fr.n++;save();startMatch([S.myId,$('fro').value,1])}}
+ if($('frm'))$('frm').onclick=()=>{S.fr.n++;save();startMatch([S.myId,$('fro').value,1])}}
 function halfTime(){X.half=true;X.paused=true;openM(`<b>⏸ بين الشوطين: ${X.ga} - ${X.gb}</b><p>هتقول إيه للاعيبة؟</p>
  <button class="main" data-ht="fire">🔥 حمّسهم (+4% قوة)</button><button data-ht="calm" style="width:100%;margin-top:6px">🧘 هدّيهم (يتعبوا أقل)</button><button data-ht="wall" style="width:100%;margin-top:6px">🧱 اقفلوا الملعب (دفاع)</button>`,
  e=>{const b=e.target.closest('[data-ht]');if(!b)return;const k=b.dataset.ht;if(k==='fire')X.bonus+=.04;if(k==='calm')X.calm=1;if(k==='wall'){X.tac='def';[...$('tac').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='def'))}X.paused=false;closeM()})}
@@ -3320,9 +3322,11 @@ const tb=document.querySelector('.tabs');if(tb){const f=()=>tb.querySelectorAll(
 const bd=document.getElementById('body');
 if(bd)new MutationObserver(()=>{
 bd.querySelectorAll('table').forEach(tbl=>{if(tbl.dataset.z)return;const h=tbl.rows[0]&&tbl.rows[0].textContent||'';if(h.indexOf('نقاط')<0||h.indexOf('النادي')<0)return;tbl.dataset.z=1;const n=tbl.rows.length-1;if(n<6)return;[...tbl.rows].forEach((x,i)=>{if(i===1)x.classList.add('z1');else if(i===2||i===3)x.classList.add('z2');else if(i>n-2)x.classList.add('z3')});tbl.insertAdjacentHTML('afterend','<small class="zl">🟢 الأول · 🟡 التاني والتالت · 🔴 آخر مركزين</small>')});
-if(bd.querySelector('.mg [data-go="gd"]')&&!document.getElementById('pfx')){bd.insertAdjacentHTML('beforeend','<h2>الصوت والاهتزاز</h2><div class="card" id="pfx"><div class="row"><button id="pfs"></button><button id="pfh"></button></div></div>');
-const u=()=>{pfs.textContent=L('hw-mute')?'🔇 الصوت: مقفول':'🔊 الصوت: شغال';pfh.textContent=L('hw-nohap')?'📴 الاهتزاز: مقفول':'📳 الاهتزاز: شغال'};
-const tg=k=>{try{localStorage.setItem(k,L(k)?'0':'1')}catch(e){}u()};pfs.onclick=()=>tg('hw-mute');pfh.onclick=()=>tg('hw-nohap');u()}
+if(bd.querySelector('#asv')&&bd.querySelector('.card')&&!document.getElementById('pfx')){bd.querySelector('.card').insertAdjacentHTML('afterend','<h2>المظهر والصوت</h2><div class="card" id="pfx"><button id="pft" style="width:100%"></button><div class="row" style="margin-top:6px"><button id="pfs"></button><button id="pfh"></button></div><button id="pfd" style="width:100%;margin-top:6px"></button></div>');
+const $q=i=>document.getElementById(i),th=$q('thb'),dg=()=>$q('hwdbg');
+const u=()=>{$q('pft').textContent=(th?th.textContent+' ':'🎨 ')+'وضع الألوان (دوس للتغيير)';$q('pfs').textContent=L('hw-mute')?'🔇 الصوت: مقفول':'🔊 الصوت: شغال';$q('pfh').textContent=L('hw-nohap')?'📴 الاهتزاز: مقفول':'📳 الاهتزاز: شغال';const g=dg(),i=g&&g.querySelector('i');$q('pfd').textContent='🐞 كونسول الأخطاء ('+(i?i.textContent:'0')+')'};
+const tg=k=>{try{localStorage.setItem(k,L(k)?'0':'1')}catch(e){}u()};
+$q('pft').onclick=()=>{if(th)th.click();setTimeout(u,60)};$q('pfs').onclick=()=>tg('hw-mute');$q('pfh').onclick=()=>tg('hw-nohap');$q('pfd').onclick=()=>{const g=dg();if(g)g.click();else T('الكونسول مش متاح دلوقتي')};u()}
 }).observe(bd,{childList:true,subtree:true});
 })();
 </script>
