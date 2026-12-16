@@ -1011,9 +1011,9 @@ async function hwLink(k){const B=$('hwb');B.innerHTML='<p>بيحمّل...</p>';c
  const c=await fj('ch/'+id);if(!c){B.innerHTML='<div class="msg">التحدي ده مش موجود.</div>';return}
  const u=await fj('players/'+c.f)||{},mine=c.f===UID;
  B.innerHTML=`<button id="bk">⬅️ رجوع</button><h2>${mine?'تحدّيك':'⚔️ '+esc(c.fn)+' بيتحداك!'}</h2>`+chBody(c)+`<h2>فريق ${esc(c.fn)}</h2><div class="card">${thead(u)}${lineH(u.xi)}</div>`+(c.s==='p'&&!mine?`<h2>ردك</h2><textarea id="cm" maxlength="140" rows="2" placeholder="سيب رسالة لـ ${esc(c.fn)} (اختياري)"></textarea><div class="row" style="margin-top:8px"><button class="main" id="ya">✅ موافق</button><button class="dark" id="no">❌ تقيل عليا</button></div>`:'')+(c.s==='p'&&mine?shareH(LINK('c='+id),`⚔️ ${S.cap.n} بيتحداك في حواري العجمي!`):'');
- $('bk').onclick=()=>vHw();
+ if(!B.isConnected)return;const bk_=B.querySelector('#bk');if(bk_)bk_.onclick=()=>vHw();
  const ans=async s=>{await hwSync();let lv='';if(s==='a')lv=await liveCreate({k:'ch',cid:id},{u:c.f,...u},{u:UID,...PAY()});await fj('ch/'+id,'PATCH',{s,to:UID,rn:S.cap.n,rt:S.tn||me().n,rm:$('cm').value.trim(),ga:0,gb:0,lv});await fj('mine/'+UID+'/'+id,'PUT',1);if(lv)liveOpen(lv);else hwLink(k)};
- if($('ya')){$('ya').onclick=()=>ans('a');$('no').onclick=()=>ans('r')}}
+ const ya_=B.querySelector('#ya'),no_=B.querySelector('#no');if(ya_)ya_.onclick=()=>ans('a');if(no_)no_.onclick=()=>ans('r')}
 /* البطولات */
 const table=(m,res)=>{const T={};Object.keys(m).forEach(i=>T[i]={id:i,p:0,pt:0,gf:0,ga:0});Object.values(res||{}).forEach(r=>{const A=T[r.a],B=T[r.b];A.p++;B.p++;A.gf+=r.ga;A.ga+=r.gb;B.gf+=r.gb;B.ga+=r.ga;if(r.ga>r.gb)A.pt+=3;else if(r.ga<r.gb)B.pt+=3;else{A.pt++;B.pt++}});return Object.values(T).sort((x,y)=>y.pt-x.pt||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf)};
 const leagueH=(t,nm)=>`<h2>📊 الترتيب</h2><div class="card"><table><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فرق</th><th>نقط</th></tr>${table(t.m,t.res).map((r,i)=>`<tr class="${i?'':'me'}"><td>${i+1}</td><td>${nm(r.id)}</td><td>${r.p}</td><td>${r.gf-r.ga}</td><td>${r.pt}</td></tr>`).join('')}</table></div><details><summary>⚽ كل النتايج</summary>${Object.values(t.res||{}).map(r=>`<p>${nm(r.a)} <b>${r.ga} - ${r.gb}</b> ${nm(r.b)}</p>`).join('')}</details>`;
@@ -1270,7 +1270,7 @@ async function login(n,p){n=(n||'').trim();if(n.length<2||!p)return'اكتب ا�
 setInterval(async()=>{return;const v=localStorage.getItem('captain-v3');if(!v||v===ACCL)return;ACCL=v;const r=await fj('acc/'+ACC.k+'/s','PUT',v);if(typeof r!=='string')ACCL=''},5000);
 /* ===== لو الحساب اتمسح من قاعدة البيانات: يتطلّع صاحبه ===== */
 async function accAlive(){if(!ACC)return null;try{const r=await fetch(FB+'/acc/'+ACC.k+'/n.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const v=await r.json();if(v===null)return false;return typeof v==='string'&&v.length>0?true:null}catch(e){return null}}
-async function accKick(){if(KICK)return;KICK=true;clearTimeout(cloud.t);const ks=['captain-v3','captain-uid','hw-acc','hw-pend'],wipe=()=>ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});wipe();try{alert('حسابك اتمسح من قاعدة البيانات، هتتسجّل خروج.')}catch(e){}wipe();location.reload()}
+async function accKick(){if(KICK)return;KICK=true;clearTimeout(cloud.t);const ks=['captain-v3','captain-uid','hw-acc','hw-pend','hw-seen'],wipe=()=>ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});wipe();try{alert('حسابك اتمسح من قاعدة البيانات، هتتسجّل خروج.')}catch(e){}wipe();location.reload()}
 async function accCheck(){if(KICK||!ACC)return;if(await accAlive()===false)accKick()}
 accCheck();setInterval(accCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)accCheck()});window.addEventListener('online',accCheck);
 const lgErr=m=>{const e=$('lerr');if(e)e.textContent=m||''},rerr=(m,id)=>{const e=$('rerr');if(e)e.textContent=m||'';if(m&&id&&$(id))$(id).focus()};
@@ -3578,10 +3578,10 @@ setInterval(()=>{const m=localStorage.getItem('pk-pend');if(m&&S&&S.myId&&!docum
   S=R;try{localStorage.setItem('captain-v3',r)}catch(e){}refresh();try{toast('🔄 اتحدّثت بياناتك من قاعدة البيانات')}catch(e){}}
  function applyCoins(c){if(KICK||typeof c!=='number'||!S||!S.myId||c===S.coins)return;if(busy()){return}S.coins=c;try{localStorage.setItem('captain-v3',JSON.stringify(S))}catch(e){}ACCL=localStorage.getItem('captain-v3');mem(ACCL);refresh()}
  function sse(path,cb){const e=new EventSource(FB+'/'+path+'.json');e.addEventListener('put',ev=>{try{cb(JSON.parse(ev.data))}catch(x){}});e.onerror=()=>{};return e}
- function start(){if(!ACC||!S||!S.myId||k0===ACC.k)return;k0=ACC.k;
-  es1=sse('acc/'+ACC.k+'/n',d=>{if(d.path==='/'&&d.data===null)accKick()});
-  es2=sse('acc/'+ACC.k+'/s',d=>{if(d.path==='/'&&typeof d.data==='string')applyS(d.data)});
-  es3=sse('players/'+UID+'/coins',d=>{if(d.path==='/')applyCoins(d.data)})}
+ function start(){if(!S||!S.myId||k0===(ACC?ACC.k:'-'))return;k0=ACC?ACC.k:'-';
+  if(ACC){es1=sse('acc/'+ACC.k+'/n',d=>{if(d.path==='/'&&d.data===null)accKick()});
+  es2=sse('acc/'+ACC.k+'/s',d=>{if(d.path==='/'&&typeof d.data==='string')applyS(d.data)})}
+  es3=sse('players/'+UID,d=>{if(d.path==='/'){if(d.data===null){if(localStorage.getItem('hw-seen')==='1')accKick()}else{try{localStorage.setItem('hw-seen','1')}catch(e){}if(typeof d.data.coins==='number')applyCoins(d.data.coins)}}else if(d.path==='/coins')applyCoins(d.data)})}
  setInterval(()=>{push().then(start);if(pend&&!busy())applyS(pend)},1200);
  addEventListener('pagehide',()=>push(1));document.addEventListener('visibilitychange',()=>{if(document.hidden)push(1);else{push()}});
 })();
