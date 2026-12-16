@@ -953,7 +953,7 @@ const FB=CLAIMS_URL,esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&am
 const fj=async(p,m,b)=>{try{const r=await fetch(FB+'/'+p+'.json',{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b)});return await r.json()}catch(e){return null}};
 const XI=()=>{try{const sl=F[S.fm];return myXI().map((p,i)=>p?{n:p.n,r:p.r,pos:sl[i],img:p.img||PH[p.n]||''}:null).filter(Boolean)}catch(e){return[]}};
 const OV=()=>{try{return stats(myXI(),F[S.fm],capLv()/100).ovr}catch(e){return 60}};
-const PAY=()=>{const c=me();return{n:S.cap.n,st:S.cap.st,tn:S.tn||'',club:c&&c.n,lg:c&&c.lg,coins:S.coins,t:Date.now(),xi:XI(),ph:S.cap.photo||'',ovr:OV()}};
+const PAY=()=>{const c=me();return{n:S.cap.n,st:S.cap.st,tn:S.tn||'',club:c&&c.n,lg:c&&c.lg,coins:S.coins,gems:S.gems||0,mt:S.mt||0,t:Date.now(),xi:XI(),ph:S.cap.photo||'',ovr:OV()}};
 const hwSync=()=>S&&S.myId?fj('players/'+UID,'PUT',PAY()):0;
 const mem=()=>({n:S.cap.n,tn:S.tn||me().n,st:S.cap.st,ph:S.cap.photo||''});
 const LINK=k=>location.origin+location.pathname.replace(/index\.html$/,'')+'?'+k;
@@ -3576,12 +3576,13 @@ setInterval(()=>{const m=localStorage.getItem('pk-pend');if(m&&S&&S.myId&&!docum
  function applyS(r){if(KICK||typeof r!=='string'||PUSHED.includes(r))return;let R;try{R=JSON.parse(r)}catch(e){return}if(!R||typeof R!=='object'||!S||!S.myId)return;
   if(busy()){pend=r;return}pend=null;ACCL=r;mem(r);if(r===localStorage.getItem('captain-v3'))return;
   S=R;try{localStorage.setItem('captain-v3',r)}catch(e){}refresh();try{toast('🔄 اتحدّثت بياناتك من قاعدة البيانات')}catch(e){}}
- function applyCoins(c){if(KICK||typeof c!=='number'||!S||!S.myId||c===S.coins)return;if(busy()){return}S.coins=c;try{localStorage.setItem('captain-v3',JSON.stringify(S))}catch(e){}ACCL=localStorage.getItem('captain-v3');mem(ACCL);refresh()}
+ const LP={};const _f=window.fetch;window.fetch=function(u,o){try{if(o&&o.method==='PUT'&&typeof u==='string'&&u.indexOf('/players/'+UID+'.json')>-1){const b=JSON.parse(o.body);['coins','gems','mt'].forEach(k=>LP[k]=b[k])}}catch(e){}return _f.apply(this,arguments)};
+ function applyF(k,v){if(KICK||typeof v!=='number'||!S||!S.myId||v===S[k]||v===LP[k])return;if(busy())return;S[k]=v;LP[k]=v;try{localStorage.setItem('captain-v3',JSON.stringify(S))}catch(e){}ACCL=localStorage.getItem('captain-v3');mem(ACCL);refresh();try{toast('🔄 اتحدّثت بياناتك من قاعدة البيانات')}catch(e){}}
  function sse(path,cb){const e=new EventSource(FB+'/'+path+'.json');e.addEventListener('put',ev=>{try{cb(JSON.parse(ev.data))}catch(x){}});e.onerror=()=>{};return e}
  function start(){if(!S||!S.myId||k0===(ACC?ACC.k:'-'))return;k0=ACC?ACC.k:'-';
   if(ACC){es1=sse('acc/'+ACC.k+'/n',d=>{if(d.path==='/'&&d.data===null)accKick()});
   es2=sse('acc/'+ACC.k+'/s',d=>{if(d.path==='/'&&typeof d.data==='string')applyS(d.data)})}
-  es3=sse('players/'+UID,d=>{if(d.path==='/'){if(d.data===null){if(localStorage.getItem('hw-seen')==='1')accKick()}else{try{localStorage.setItem('hw-seen','1')}catch(e){}if(typeof d.data.coins==='number')applyCoins(d.data.coins)}}else if(d.path==='/coins')applyCoins(d.data)})}
+  es3=sse('players/'+UID,d=>{if(d.path==='/'){if(d.data===null){if(localStorage.getItem('hw-seen')==='1')accKick()}else{try{localStorage.setItem('hw-seen','1')}catch(e){}['coins','gems','mt'].forEach(k=>applyF(k,d.data[k]))}}else{const k=d.path.slice(1);if(k==='coins'||k==='gems'||k==='mt')applyF(k,d.data)}})}
  setInterval(()=>{push().then(start);if(pend&&!busy())applyS(pend)},1200);
  addEventListener('pagehide',()=>push(1));document.addEventListener('visibilitychange',()=>{if(document.hidden)push(1);else{push()}});
 })();
