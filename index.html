@@ -1954,7 +1954,7 @@ const GSKN={flick:'🎩 رفعة!',spin:'🌀 لفّة مارسيليا!',step:'
 function gdoSkill(c,k){const g=GM;if(!g||!c||c.mv||c.fl||c.sl||(c.dv&&c.dv.on)||g.fr>0||g.st||g.cut||g.over||g.paused||g.sp)return 0;const b=g.b,d=c.fx,own=b.o===c,now=performance.now(),hu=g.hum[c.t]&&g.c[c.t]===c.i&&c.t===g.me;
  if(!own||(c['cd'+k]||0)>now)return 0;c['cd'+k]=now+GSKC[k];if(g.mode!=='guest'){g.skq=(g.skq||0)+1;g.skn=SKI[k]||0;g.skp=c.i;g.skd=window._skd||0}
  /* النجاح بيعتمد على تقييمك ضد تقييم المدافع + التوقيت (المسافة المثالية 24-48) + لو المدافع داخل في زحلقة */
- const opp=(r,f)=>g.p.filter(o=>o.t!==c.t&&o.k&&f(o)&&Math.hypot(o.x-c.x,(o.y-c.y)*1.4)<r).map(o=>{const dd=Math.hypot(o.x-c.x,(o.y-c.y)*1.4),sw=dd>=24&&dd<=48,tb=(sw?.22:dd<18||dd>62?-.18:0)+(o.tc>0||o.sl?.25:0);return{o,dd,sw,ok:(hu&&window._skd>0)||Math.random()<cl(.55+(c.r-o.r)/110+tb,.08,.95)}});
+ const opp=(r,f)=>g.p.filter(o=>o.t!==c.t&&o.k&&f(o)&&Math.hypot(o.x-c.x,(o.y-c.y)*1.4)<r).map(o=>{const dd=Math.hypot(o.x-c.x,(o.y-c.y)*1.4),sw=dd>=24&&dd<=48,tb=(sw?.22:dd<18||dd>62?-.18:0)+(o.tc>0||o.sl?.25:0);return{o,dd,sw,ok:Math.random()<cl(.55+(c.r-o.r)/80+(c.en-o.en)/250-(c.en<30?.15:0)+tb,.08,.95)}});
  let rs=[];
  if(k==='flick'){rs=opp(130,o=>(o.x-c.x)*d>0&&Math.abs(o.y-c.y)<50);c.mv={k,t:0,T:.62};b.o=null;b.og=0;b.kc=c;b.fc=c;b.kt=.45;b.vol=now+1100;b.vx=d*(80+(Math.hypot(c.vx,c.vy)>60?50:0));b.vy=0;b.vz=330;c.kt=.3;c.prot=now+900;c.en=cl(c.en-12,0,100);gdust(c.x,c.y,7,80);gfxAdd('ring',c.x,c.y,8)}
  else if(k==='spin'){rs=opp(50,()=>1);c.mv={k,t:0,T:.55,dx:d*34,dy:(c.y<GY?1:-1)*20};b.og=-.9;c.prot=now+900;c.en=cl(c.en-10,0,100);rs.forEach(r=>{if(r.ok)gfall(r.o,c,false,.8)});gdust(c.x,c.y,8,90)}
