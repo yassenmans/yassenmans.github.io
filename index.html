@@ -1954,7 +1954,7 @@ const GSKN={flick:'🎩 رفعة!',spin:'🌀 لفّة مارسيليا!',step:'
 function gdoSkill(c,k){const g=GM;if(!g||!c||c.mv||c.fl||c.sl||(c.dv&&c.dv.on)||g.fr>0||g.st||g.cut||g.over||g.paused||g.sp)return 0;const b=g.b,d=c.fx,own=b.o===c,now=performance.now(),hu=g.hum[c.t]&&g.c[c.t]===c.i&&c.t===g.me;
  if(!own||(c['cd'+k]||0)>now)return 0;c['cd'+k]=now+GSKC[k];if(g.mode!=='guest'){g.skq=(g.skq||0)+1;g.skn=SKI[k]||0;g.skp=c.i;g.skd=window._skd||0}
  /* النجاح بيعتمد على تقييمك ضد تقييم المدافع + التوقيت (المسافة المثالية 24-48) + لو المدافع داخل في زحلقة */
- const opp=(r,f)=>g.p.filter(o=>o.t!==c.t&&o.k&&f(o)&&Math.hypot(o.x-c.x,(o.y-c.y)*1.4)<r).map(o=>{const dd=Math.hypot(o.x-c.x,(o.y-c.y)*1.4),sw=dd>=24&&dd<=48,tb=(sw?.22:dd<18||dd>62?-.18:0)+(o.tc>0||o.sl?.25:0);return{o,dd,sw,ok:Math.random()<cl(.55+(c.r-o.r)/110+tb,.08,.95)}});
+ const opp=(r,f)=>g.p.filter(o=>o.t!==c.t&&o.k&&f(o)&&Math.hypot(o.x-c.x,(o.y-c.y)*1.4)<r).map(o=>{const dd=Math.hypot(o.x-c.x,(o.y-c.y)*1.4),sw=dd>=24&&dd<=48,tb=(sw?.22:dd<18||dd>62?-.18:0)+(o.tc>0||o.sl?.25:0);return{o,dd,sw,ok:(hu&&window._skd>0)||Math.random()<cl(.55+(c.r-o.r)/110+tb,.08,.95)}});
  let rs=[];
  if(k==='flick'){rs=opp(130,o=>(o.x-c.x)*d>0&&Math.abs(o.y-c.y)<50);c.mv={k,t:0,T:.62};b.o=null;b.og=0;b.kc=c;b.fc=c;b.kt=.45;b.vol=now+1100;b.vx=d*(80+(Math.hypot(c.vx,c.vy)>60?50:0));b.vy=0;b.vz=330;c.kt=.3;c.prot=now+900;c.en=cl(c.en-12,0,100);gdust(c.x,c.y,7,80);gfxAdd('ring',c.x,c.y,8)}
  else if(k==='spin'){rs=opp(50,()=>1);c.mv={k,t:0,T:.55,dx:d*34,dy:(c.y<GY?1:-1)*20};b.og=-.9;c.prot=now+900;c.en=cl(c.en-10,0,100);rs.forEach(r=>{if(r.ok)gfall(r.o,c,false,.8)});gdust(c.x,c.y,8,90)}
@@ -4230,12 +4230,9 @@ function show(g,c,idx,done){const pw=document.getElementById('pw'),pc=document.g
  let sc;try{sc=HWV.play(svg,{kind:'drb',idx,sp:SPEED},cx)}catch(e){console.error(e)}if(!sc){box.remove();return false}
  c._hid=1;if(near)near._hid=1;const D=g.dr={box,svg,c,o:near,done:()=>done(near)};D.to=setTimeout(()=>end(g,GM===g),sc.T*1000/SPEED+150);return true}
 const gd=gdoSkill;gdoSkill=function(c,k){const g=GM,sd=window._skd|0;if(g&&g.dr)return 0;
- if(g&&c&&sd&&g.b.o===c&&!c.mv&&!c.fl&&!c.sl&&!g.fr&&!g.st&&!g.cut&&!g.over&&!g.paused&&!g.sp&&!((c['cd'+k]||0)>performance.now())&&!frontDef(g,c)){if(c.t===g.me&&g.hum[c.t]&&g.c[c.t]===c.i)noDef();return 0}const r=gd.apply(this,arguments);
- if(!r||!sd||!g||!c)return r;const b=g.b;if(!(b.o===c||(!b.o&&b.kc===c)))return r;
- c.mv=null;b.o=c;b.vx=b.vy=b.vz=0;b.z=0;
- show(g,c,sd-1,near=>{const dir=c.fx;c.x=cl(c.x+dir*120,20,FL-20);b.o=c;b.x=c.x+dir*10;b.y=c.y;b.z=0;c.prot=performance.now()+900;
-  if(near)gfall(near,c,false,.8);if(k==='rabona')gshot(c,{y:GLI.y,x:0},.74)});return r};
-const gk2=window.gGuestSkill;window.gGuestSkill=function(kn,pi,sd){const g=GM,p=g&&g.p[pi];gk2.apply(this,arguments);if(p&&sd&&!g.dr){p.mv=null;show(g,p,sd-1,()=>{})}};
+ if(g&&c&&sd&&g.b.o===c&&!c.mv&&!c.fl&&!c.sl&&!g.fr&&!g.st&&!g.cut&&!g.over&&!g.paused&&!g.sp&&!((c['cd'+k]||0)>performance.now())&&!frontDef(g,c)){if(c.t===g.me&&g.hum[c.t]&&g.c[c.t]===c.i)noDef();return 0}const df=(g&&c&&sd)?frontDef(g,c):null,r=gd.apply(this,arguments);
+ if(r&&sd&&df&&g&&c&&c.mv&&c.mv.k!=='rabona'&&!(g.b.o&&g.b.o!==c)){const dx=Math.max(0,(df.x-c.x)*(c.fx||1))+38;c.mv.dx=(c.fx||1)*dx;c.mv.dy=c.mv.dy||0;c.mv.ez=1}
+ return r};
 const gs=gstep;gstep=function(dt){if(GM&&GM.dr)return;return gs.apply(this,arguments)};
 const gq=gquit;gquit=function(){if(GM)end(GM,false);return gq.apply(this,arguments)};
 })();
