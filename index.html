@@ -4211,7 +4211,7 @@ setInterval(()=>{if(!LV||!R||R.id!==LV.id)return;const n=Date.now(),d=n-(LV.sl||
 const PS=[['messi',/ميسي|messi/i],['ronaldo',/رونالدو|ronaldo/i],['salah',/صلاح|salah/i],['neymar',/نيمار|neymar/i],['mbappe',/مبابي|mbapp/i],['haaland',/هالاند|haaland/i]];
 window.hwPSnd=async function(p){try{if(!S||S.sound===false)return;const n=String((p&&p.n)||p||''),e=PS.find(x=>x[1].test(n));if(!e)return;initAudio();if(!AC)return;
  const b=await sndLoad(e[0]);if(!b)return;const src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start()}catch(x){}};
-const SPEED=5;
+const SPEED=1.7;
 /* أقرب مدافع قدام اللاعب فعلاً (مش أي حد في الملعب) */
 function frontDef(g,c){let best=null,bd=1e9;const d=c.fx||1;g.p.forEach(o=>{if(!o||o.t===c.t||!o.k||o.out)return;const dx=(o.x-c.x)*d,dy=o.y-c.y;if(dx>-4&&dx<=100&&Math.abs(dy)<=42){const h=Math.hypot(dx,dy*1.4);if(h<bd){bd=h;best=o}}});return best}
 function noDef(){try{toast('مفيش لاعب قدامك عشان ترقّصه يا ريّس 😅');const e=document.getElementById('toast');clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},1500)}catch(x){}}
