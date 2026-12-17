@@ -301,6 +301,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 </head>
 <body>
 <div id="splash"><img id="spl" alt="حواري العجمي"><div class="ld"><i></i></div></div>
+<script>window.HWK=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));</script>
 <script src="logos.js"></script><script>document.getElementById('spl').src=HWLOGO;(function(){var t0=Date.now(),sp=document.getElementById('splash'),done=0;function go(){if(done)return;done=1;var w=Math.max(0,1600-(Date.now()-t0));setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove()},800)},w)}addEventListener('load',go);setTimeout(go,4500)})();</script>
 <main>
 <section id="s-reg" class="screen">
@@ -453,7 +454,7 @@ const ALIAS={'Trezeguet':'Trézéguet (Egyptian footballer)'};
 const AR=/[؀-ۿ]/;
 const savePH=()=>{clearTimeout(savePH.t);savePH.t=setTimeout(()=>{try{localStorage.setItem('captain-ph2',JSON.stringify(PH))}catch(e){}},400)};
 const wj=async(host,q)=>{const r=await fetch(`https://${host}/w/api.php?origin=*&format=json&${new URLSearchParams(q)}`);if(!r.ok)throw 0;return r.json()};
-const commons=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=250';
+const commons=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=600';
 const want=n=>{if(n&&!PH[n]&&!AR.test(n)&&!asked.has(n))WANT.add(n)};
 function paint(){document.querySelectorAll('.avw[data-pn]').forEach(el=>{if(el.querySelector('img'))return;const n=decodeURIComponent(el.dataset.pn),u=PH[n];if(u)el.insertAdjacentHTML('beforeend',PIMG(u));else want(n)})}
 function hydrate(){document.querySelectorAll('.cw[data-cn]').forEach(el=>{if(el.querySelector('img'))return;const n=decodeURIComponent(el.dataset.cn),u=CH[n];
@@ -495,7 +496,7 @@ function crest(c,s=40){const u=c.logo||LOGO[c.n]||EGL[c.n]||(CH[c.n]!=='-'&&CH[c
 function face(n,c1){const h=hs(n),skin=['#f1c9a5','#e0ac7e','#c68a5c','#a86b42','#7d4b2c'][h%5],hair=['#1c1410','#2e1f14','#4a2f1b','#111111','#8a5a2b'][(h>>>3)%5],st=(h>>>6)%4,bd=(h>>>9)%3;
  const top=[`<path d="M11 17c0-9 4-12 9-12s9 3 9 12c-3-5-6-6-9-6s-6 1-9 6z"/>`,`<path d="M10 18C9 8 14 4 21 4c6 0 10 4 9 13l-3-6c-5 2-11 1-14-1z"/>`,`<circle cx="14" cy="10" r="5"/><circle cx="20" cy="8" r="6"/><circle cx="26" cy="10" r="5"/>`,`<path d="M12 14c1-6 4-8 8-8s7 2 8 8c-4-3-12-3-16 0z"/>`][st];
  return `<svg viewBox="0 0 40 40" width="100%" height="100%"><rect width="40" height="40" fill="#cfd8d3"/><path d="M5 40c1-8 7-11 15-11s14 3 15 11z" fill="${c1||'#555'}" stroke="#fff" stroke-width=".8"/><rect x="17" y="23" width="6" height="8" rx="3" fill="${skin}"/><ellipse cx="20" cy="18" rx="8.5" ry="10" fill="${skin}"/><g fill="${hair}">${top}${bd?'':'<path d="M13 21c1 6 4 8 7 8s6-2 7-8c-2 4-4 3-7 3s-5 1-7-3z"/>'}</g><g fill="#222"><circle cx="16.6" cy="18" r="1.1"/><circle cx="23.4" cy="18" r="1.1"/></g><path d="M17.5 23.5q2.5 1.6 5 0" stroke="#7a3b2e" fill="none" stroke-width=".9"/></svg>`}
-const small=u=>/thesportsdb\.com\/images\/media\/player\//.test(u)&&!/\/(small|tiny|medium)$/.test(u)?u+'/small':u;
+const small=u=>/thesportsdb\.com\/images\/media\/player\//.test(u)&&!/\/(small|tiny|medium)$/.test(u)?u+'/medium':u;
 const PIMG=u=>`<img src="${small(u)}" data-full="${u}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="if(this.src!==this.dataset.full)this.src=this.dataset.full;else this.remove()">`;
 function av(p,c1,s=40){const u=p.img||PH[p.n];
  return `<span class="avw" data-pn="${encodeURIComponent(p.n)}" style="width:${s}px;height:${s}px">${face(p.n,c1)}${u?PIMG(u):''}</span>`}
@@ -1522,7 +1523,7 @@ function ghead(c,p,x,y,r,ring){const im=gimg(p.img||PH[p.n]);c.save();c.beginPat
  c.restore();c.lineWidth=Math.max(1.3,r*.17);c.strokeStyle=ring||'#fff';c.beginPath();c.arc(x,y,r,0,7);c.stroke()}
 const glum=h=>{h=String(h||'#888');if(h[0]!=='#'||h.length<7)return .5;return(parseInt(h.slice(1,3),16)*.3+parseInt(h.slice(3,5),16)*.59+parseInt(h.slice(5,7),16)*.11)/255};
 /* ===== أماكن الشارع: البيطاش والهانوفيل (العجمي) ===== */
-function gstreet(g){const W=1600,H=128,o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d'),tm=g.wx.tm,kind=g.wx.pl,night=tm==='n',
+function gstreet(g){const W=1600,H=128,o=document.createElement('canvas');o.width=W*HWK;o.height=H*HWK;const c=o.getContext('2d'),_hk=c.scale(HWK,HWK),tm=g.wx.tm,kind=g.wx.pl,night=tm==='n',
  sky={d:['#6fb7ea','#d8efff'],e:['#ff9a55','#8a4a82'],n:['#050820','#1a2766']}[tm]||['#6fb7ea','#d8efff'],
  pal=kind==='b'?['#e8d8b9','#d6c3a1','#c9b08a','#e4cdb0','#d9b99b','#c7d2c4','#e7c9c9','#cfc3b0']:['#f1d9a8','#e6b99a','#cfe0d2','#e9c6c6','#d8c7a6','#c9d6e8','#f0e0b8','#d9a679'],
  signs=['صيدلية','سوبر ماركت','كشري','عصير','ورشة','مكتبة','كوافير','بقالة','فرن عيش','موبايلات','مطعم فول','ملابس','خضار وفاكهة','مخبز'],
@@ -1549,7 +1550,7 @@ function gstreet(g){const W=1600,H=128,o=document.createElement('canvas');o.widt
  c.fillStyle='#5b3a1e';c.beginPath();c.moveTo(cx-9,118);c.lineTo(cx-9,95);c.arc(cx,95,9,Math.PI,0);c.lineTo(cx+9,118);c.fill();c.strokeStyle='#d4a017';c.stroke();
  c.fillStyle='#14532d';grr(c,cx-50,64,100,15,3);c.fill();c.strokeStyle='#d4a017';c.lineWidth=1.2;c.stroke();c.fillStyle='#fff';c.font='800 8.5px Cairo';c.textAlign='center';c.fillText(mos.n,cx,75);
  if(night){c.globalCompositeOperation='lighter';const lg=c.createRadialGradient(cx,50,5,cx,50,120);lg.addColorStop(0,'rgba(80,255,200,.35)');lg.addColorStop(1,'rgba(80,255,200,0)');c.fillStyle=lg;c.fillRect(cx-130,0,260,128);c.globalCompositeOperation='source-over'}
- for(const[bx,tx]of[[300,'حواري العجمي'],[1180,'حواري العجمي ⚽'],[kind==='h'?560:520,kind==='h'?'سوق الهانوفيل':'شارع البيطاش']]){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(bx-70,47,140,18);c.fillStyle=tx[0]==='ح'&&tx.length>8&&tx[1]==='و'?'#b91c1c':'#1d4ed8';c.beginPath();c.moveTo(bx-70,44);c.quadraticCurveTo(bx,52,bx+70,44);c.lineTo(bx+70,60);c.quadraticCurveTo(bx,68,bx-70,60);c.closePath();c.fill();c.fillStyle='#fff';c.font='800 10px Cairo';c.textAlign='center';c.fillText(tx,bx,58)}
+ for(const[bx,tx]of[[300,'حواري العجمي برعاية عمو يس ياسر 🫡'],[1180,'حواري العجمي برعاية عمو يس ياسر 🫡'],[kind==='h'?560:520,kind==='h'?'سوق الهانوفيل':'شارع البيطاش']]){const hw=tx.length>20?132:70;c.fillStyle='rgba(0,0,0,.35)';c.fillRect(bx-hw,47,hw*2,18);c.fillStyle=tx[0]==='ح'&&tx.length>8&&tx[1]==='و'?'#b91c1c':'#1d4ed8';c.beginPath();c.moveTo(bx-hw,44);c.quadraticCurveTo(bx,52,bx+hw,44);c.lineTo(bx+hw,60);c.quadraticCurveTo(bx,68,bx-hw,60);c.closePath();c.fill();c.fillStyle='#fff';c.font='800 10px Cairo';c.textAlign='center';c.fillText(tx,bx,58)}
  c.strokeStyle='rgba(20,20,20,.7)';c.lineWidth=1;for(let k=0;k<4;k++){const px=100+k*420;c.fillStyle='#3a3a3a';c.fillRect(px-1.5,18,3,100);c.fillRect(px-10,22,20,2);c.fillRect(px-8,30,16,2);if(k<3){for(const yy of[23,31]){c.beginPath();c.moveTo(px,yy);c.quadraticCurveTo(px+210,yy+10,px+420,yy);c.stroke()}}}
  const car=(cx2,col)=>{c.fillStyle=col;grr(c,cx2,106,38,10,3);c.fill();grr(c,cx2+8,99,22,9,3);c.fill();c.fillStyle='#bfdbfe';c.fillRect(cx2+11,101,7,5);c.fillRect(cx2+20,101,7,5);c.fillStyle='#111';c.beginPath();c.arc(cx2+8,117,4,0,7);c.arc(cx2+30,117,4,0,7);c.fill()};
  car(180,'#e5e7eb');car(560,'#1e3a8a');car(1010,'#facc15');car(1390,'#b91c1c');
@@ -1559,7 +1560,7 @@ function gstreet(g){const W=1600,H=128,o=document.createElement('canvas');o.widt
  else if(tm==='e'){c.fillStyle='rgba(255,120,40,.16)';c.fillRect(0,0,W,H)}
  for(let k=0;k<8;k++){const lx=60+k*200;c.fillStyle='#374151';c.fillRect(lx-1,80,2,38);c.fillRect(lx-1,79,9,2);c.fillStyle=night?'#fff3b0':'#9ca3af';c.fillRect(lx+5,81,5,2)}
  return o}
-function gstad(g){if(g.sd)return g.sd;if(g.wx.pl!=='s')return g.sd=gstreet2(g);const W=1600,H=128,o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d'),tm=g.wx.tm,
+function gstad(g){if(g.sd)return g.sd;if(g.wx.pl!=='s')return g.sd=gstreet2(g);const W=1600,H=128,o=document.createElement('canvas');o.width=W*HWK;o.height=H*HWK;const c=o.getContext('2d'),_hk=c.scale(HWK,HWK),tm=g.wx.tm,
  sky={d:['#5aa9e6','#cfeaff'],e:['#ff8a4c','#7a3b7d'],n:['#03051a','#16215a']}[tm]||['#5aa9e6','#cfeaff'];
  let gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,sky[0]);gr.addColorStop(1,sky[1]);c.fillStyle=gr;c.fillRect(0,0,W,H);
  if(tm==='n'){c.fillStyle='#fff';for(let i=0;i<60;i++){c.globalAlpha=.4+rn(i)*.6;c.fillRect(rn(i,1)*W,rn(i,2)*14,1.5,1.5)}c.globalAlpha=1}
@@ -1569,9 +1570,9 @@ function gstad(g){if(g.sd)return g.sd;if(g.wx.pl!=='s')return g.sd=gstreet2(g);c
  gr=c.createLinearGradient(0,6,0,26);gr.addColorStop(0,'#0f172a');gr.addColorStop(1,'#334155');c.fillStyle=gr;c.fillRect(0,8,W,16);
  for(let i=0;i<4;i++){const x=200+i*400;c.fillStyle='#e5e7eb';for(let a=0;a<3;a++)for(let b=0;b<2;b++)c.fillRect(x-14+a*10,2+b*6,8,4.5);
   if(tm!=='d'){const lg=c.createRadialGradient(x,8,2,x,8,tm==='n'?100:55);lg.addColorStop(0,'rgba(255,255,230,.95)');lg.addColorStop(1,'rgba(255,255,230,0)');c.globalCompositeOperation='lighter';c.fillStyle=lg;c.fillRect(x-110,0,220,112);c.globalCompositeOperation='source-over'}}
- const bc=['#b91c1c','#1d4ed8','#15803d','#a16207'];for(let i=0;i<8;i++){c.fillStyle=bc[i%4];c.fillRect(i*200,112,198,16);c.fillStyle='#fff';c.font='800 11px Cairo';c.textAlign='center';c.fillText('حواري العجمي ⚽',i*200+99,124)}
+ const bc=['#b91c1c','#1d4ed8','#15803d','#a16207'];for(let i=0;i<8;i++){c.fillStyle=bc[i%4];c.fillRect(i*200,112,198,16);c.fillStyle='#fff';c.font='800 10px Cairo';c.textAlign='center';c.fillText('حواري العجمي برعاية عمو يس ياسر 🫡',i*200+99,124)}
  c.fillStyle='rgba(0,0,0,.4)';c.fillRect(0,126,W,2);return g.sd=o}
-function gground(c,g){const sd=gstad(g),off=(((g.cam*.25)%1600)+1600)%1600;c.drawImage(sd,-off,0);c.drawImage(sd,1600-off,0);
+function gground(c,g){const sd=gstad(g),off=(((g.cam*.25)%1600)+1600)%1600;c.drawImage(sd,-off,0,1600,128);c.drawImage(sd,1600-off,0,1600,128);
  const gr=c.createLinearGradient(0,128,0,CVH);gr.addColorStop(0,g.wx.g0);gr.addColorStop(1,g.wx.g1);c.fillStyle=gr;c.fillRect(0,128,CW,CVH-128);
  const SG=g.wx.pl!=='s';if(!SG)for(let X=-200,i=0;X<FL+200;X+=100,i++){c.fillStyle=i%2?'rgba(255,255,255,.075)':'rgba(0,0,0,.08)';gpoly(c,[pr(X,0,0),pr(X+100,0,0),pr(X+100,GWD,0),pr(X,GWD,0)],1,1)}
  if(SG){for(let i=0;i<14;i++){c.fillStyle='rgba(0,0,0,.09)';const q=pr(rn(i)*FL,rn(i,1)*GWD,0);c.beginPath();c.ellipse(q[0],q[1],(20+rn(i,2)*50)*q[2],(5+rn(i,3)*8)*q[2],0,0,7);c.fill()}c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=1;for(let i=0;i<46;i++){const X=rn(i,5)*FL,Y=rn(i,6)*GWD,P=[[X,Y]];for(let k=1;k<4;k++)P.push([X+k*(10+rn(i,k)*14),Y+(rn(i,k+7)-.5)*14]);gpoly(c,P.map(a=>pr(a[0],a[1],0)),0)}for(const[X,Y]of[[FL*.28,GWD*.78],[FL*.62,GWD*.22],[FL*.85,GWD*.8]]){const q=pr(X,Y,0);c.fillStyle='#2b2f36';c.strokeStyle='#6b7280';c.lineWidth=2;c.beginPath();c.ellipse(q[0],q[1],11*q[2],4*q[2],0,0,7);c.fill();c.stroke()}}
@@ -1657,7 +1658,7 @@ const GCS={
  gw(c,f,T,u){cBgH(c,T,'#3730a3','#1e40af',45,'200,190,255');cGround(c,330);cGoal(c,260,330,330,150,24);const x=640-f*330;cMan(c,u.k,x,230,1.5,{rot:-1.45,k:.6,j:'#dc2626',n:1});cBall(c,780-f*330*(.3+f),150+f*60,10+f*30,T*12)},
  im(c,f,T,u){const g=u.goal;cBgV(c,T,'#1e40af','#3b82f6',30);cShake(c,f<.3?20:4);if(g){cGoal(c,400,360,640,280,18+f*40);cBall(c,400,200+f*30,95-f*10,T*6)}else{cBall(c,520+f*260,230-f*80,100-f*50,T*14);cGlove(c,380-f*20,220,2.2,-.5);c.fillStyle=`rgba(255,255,255,${Math.max(0,.9-f*2)})`;c.beginPath();for(let i=0;i<20;i++){const a=i/20*6.28,r=i%2?60:200;c.lineTo(420+Math.cos(a)*r,220+Math.sin(a)*r)}c.fill()}
   cTxt(c,g?'جوووووون!':'🧤 صدّها!',400,80,64,g?'#fde047':'#86efac')},
- ou(c,f,T,u){const g=GM;c.fillStyle='#14532d';c.fillRect(0,0,CW,CVH);c.drawImage(gstad(g),0,0,800,128,0,0,CW,150);cGround(c,150);cGoal(c,400,230,300,110,0);if(u.goal){cMan(c,u.k,420,330,1.1,{rot:-1.5,j:'#dc2626',n:1});cBall(c,410,215,13,T*3)}else{cMan(c,u.k,400,335,1.15,{rot:-1.5+Math.sin(T*3)*.05,j:'#dc2626',n:1});const x=520-Math.min(1,f*2)*190;cBall(c,x,300+Math.sin(f*10)*6*(1-f),13,T*8)}
+ ou(c,f,T,u){const g=GM;c.fillStyle='#14532d';c.fillRect(0,0,CW,CVH);c.drawImage(gstad(g),0,0,800*HWK,128*HWK,0,0,CW,150);cGround(c,150);cGoal(c,400,230,300,110,0);if(u.goal){cMan(c,u.k,420,330,1.1,{rot:-1.5,j:'#dc2626',n:1});cBall(c,410,215,13,T*3)}else{cMan(c,u.k,400,335,1.15,{rot:-1.5+Math.sin(T*3)*.05,j:'#dc2626',n:1});const x=520-Math.min(1,f*2)*190;cBall(c,x,300+Math.sin(f*10)*6*(1-f),13,T*8)}
   cTxt(c,u.goal?`⚽ ${short(u.c.n)} يسجّل!`:`🧤 ${short(u.k.n)} صدّها!`,400,60,44,u.goal?'#fde047':'#86efac')}};
 function gcutDraw(g,dt){const u=g.cut,c=$('pc').getContext('2d');u.t+=dt;let a=0,id=null,tt=0,d=1;for(const s of GCUT_SH){const L=s[1]*u.TS;if(u.t<a+L){id=s[0];tt=u.t-a;d=L;break}a+=L}
  if(!id){gcutEnd();return}
@@ -1801,7 +1802,7 @@ const gStart0=gStart;gStart=function(mode){gStart0.apply(this,arguments);const b
 const gquit0=gquit;gquit=function(){const o=$('gpz'),b=$('bpz');if(o)o.style.display='none';if(b)b.style.display='none';gquit0.apply(this,arguments)};
 
 /* ---- الأماكن: البيطاش (مسجد الحديد والصلب + الزينة) والهانوفيل (عمارات + ميكروباصات + توك توك) ---- */
-function gstreet2(g){const W=1600,H=128,o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d'),tm=g.wx.tm,hv=g.wx.pl==='h',night=tm==='n',eve=tm==='e',
+function gstreet2(g){const W=1600,H=128,o=document.createElement('canvas');o.width=W*HWK;o.height=H*HWK;const c=o.getContext('2d'),_hk=c.scale(HWK,HWK),tm=g.wx.tm,hv=g.wx.pl==='h',night=tm==='n',eve=tm==='e',
  SKY={d:hv?['#2f7fd2','#aed9f6']:['#72a9dc','#f6dfb6'],e:['#ff9a55','#8a4a82'],n:['#050820','#1a2766']}[tm]||['#2f7fd2','#aed9f6'],
  pal=hv?['#dccaa2','#cfba8f','#e8d8b4','#c8b088','#d9c19c','#bcae8e','#e4d2aa']:['#b98f6a','#a77a58','#c8a07a','#9b6f4f','#d2b18b','#8d6849','#c1956e','#b49a79'],
  signs=['ملابس','أحذية','موبايلات','صيدلية','كشري','عصير','أقمشة','بقالة','مخبز','ورشة','مكتبة','خضار'],sgc=['#d62828','#e85d04','#f59e0b','#16a34a','#2563eb','#7c3aed'],LIT=[];
@@ -1837,7 +1838,7 @@ function gstreet2(g){const W=1600,H=128,o=document.createElement('canvas');o.wid
   c.fillStyle='#5b3a1e';c.beginPath();c.moveTo(cx-9,114);c.lineTo(cx-9,95);c.arc(cx,95,9,Math.PI,0);c.lineTo(cx+9,114);c.fill();c.strokeStyle='#d4a017';c.stroke();
   c.fillStyle='#14532d';grr(c,cx-56,64,112,15,3);c.fill();c.strokeStyle='#d4a017';c.lineWidth=1.2;c.stroke();c.fillStyle='#fff';c.font='800 8.5px Cairo';c.textAlign='center';c.fillText('مسجد الحديد والصلب',cx,75)}
  /* لافتات */
- for(const[bx,tx]of[[300,'حواري العجمي'],[1230,'حواري العجمي ⚽'],[hv?560:520,hv?'سوق الهانوفيل':'شارع البيطاش']]){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(bx-70,47,140,18);c.fillStyle=tx.length>8&&tx[0]==='ح'&&tx[1]==='و'?'#b91c1c':'#1d4ed8';c.beginPath();c.moveTo(bx-70,44);c.quadraticCurveTo(bx,52,bx+70,44);c.lineTo(bx+70,60);c.quadraticCurveTo(bx,68,bx+70-140,60);c.closePath();c.fill();c.fillStyle='#fff';c.font='800 10px Cairo';c.textAlign='center';c.fillText(tx,bx,58)}
+ for(const[bx,tx]of[[300,'حواري العجمي برعاية عمو يس ياسر 🫡'],[1230,'حواري العجمي برعاية عمو يس ياسر 🫡'],[hv?560:520,hv?'سوق الهانوفيل':'شارع البيطاش']]){const hw=tx.length>20?132:70;c.fillStyle='rgba(0,0,0,.35)';c.fillRect(bx-hw,47,hw*2,18);c.fillStyle=tx.length>8&&tx[0]==='ح'&&tx[1]==='و'?'#b91c1c':'#1d4ed8';c.beginPath();c.moveTo(bx-hw,44);c.quadraticCurveTo(bx,52,bx+hw,44);c.lineTo(bx+hw,60);c.quadraticCurveTo(bx,68,bx-hw,60);c.closePath();c.fill();c.fillStyle='#fff';c.font='800 10px Cairo';c.textAlign='center';c.fillText(tx,bx,58)}
  /* شارع */
  gr=c.createLinearGradient(0,114,0,128);gr.addColorStop(0,'#6b7078');gr.addColorStop(1,'#4a4f57');c.fillStyle=gr;c.fillRect(0,114,W,14);c.fillStyle='#d1d5db';c.fillRect(0,113,W,1.5);
  const van=(vx,vy,col,red)=>{c.fillStyle=col;grr(c,vx,vy-15,34,15,2);c.fill();c.fillStyle='rgba(0,0,0,.16)';c.fillRect(vx,vy-5,34,5);c.fillStyle='#9ec5e8';c.fillRect(vx+3,vy-13,6,5);c.fillRect(vx+11,vy-13,6,5);c.fillRect(vx+19,vy-13,6,5);c.fillRect(vx+27,vy-13,5,5);if(red){c.fillStyle='#f8fafc';c.fillRect(vx,vy-8,34,1.6)}c.fillStyle='#111';c.beginPath();c.arc(vx+7,vy+.5,3,0,7);c.arc(vx+27,vy+.5,3,0,7);c.fill()},
@@ -2593,7 +2594,7 @@ function hardReset(){
  const g=G();if(!g)return;
  try{if(g.cut){try{gcutEnd()}catch(e){g.cut=null}}}catch(e){}
  try{clearCel();gcelHide()}catch(e){}
- try{const c=q('pc').getContext('2d');for(let i=0;i<40;i++)c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0}catch(e){}
+ try{const c=q('pc').getContext('2d');for(let i=0;i<40;i++)c.restore();c.setTransform(window.HWK||1,0,0,window.HWK||1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0}catch(e){}
  try{g.cel=null;g.celSc=null;g.celDone=1;g.sp=null}catch(e){}
  try{g.p.forEach(p=>{p.mv=null;p.go=null;p._bk=false})}catch(e){}
  try{const s=q('s-pl');s&&s.classList.remove('cutting')}catch(e){}
@@ -2749,8 +2750,8 @@ function sdHash(cv){let h=0;for(const y of[0,40,80,127]){const d=cv.getContext('
 try{const gg0=gground;gground=function(c,g){try{if(g.sd&&!((g.__n=(g.__n||0)+1)%90)){const h=sdHash(g.sd);if(g.__sig===undefined)g.__sig=h;else if(h!==g.__sig){add('BG-LOST','خلفية الملعب اتغيّرت/اتمسحت (hash '+g.__sig+' → '+h+') — بعيد رسمها');g.sd=null;g.__sig=undefined}}}catch(e){add('BG-ERR',fmt([e]))}return gg0.apply(this,arguments)}}catch(e){}
 let cnt=0,zero=0,zl=0;
 try{const d0=dpl;dpl=function(){cnt++;return d0.apply(this,arguments)}}catch(e){}
-try{const gd0=gdraw;gdraw=function(){try{const c=document.getElementById('pc').getContext('2d');for(let i=0;i<40;i++)c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.filter='none'}catch(e){}
- const r=gd0.apply(this,arguments);try{const m=document.getElementById('pc').getContext('2d').getTransform();if(m.a!==1||m.d!==1||m.e!==0||m.f!==0)add('CANVAS','الـtransform مش متصفّر بعد الرسم: '+tf())}catch(e){}return r}}catch(e){}
+try{const gd0=gdraw;gdraw=function(){try{const c=document.getElementById('pc').getContext('2d');for(let i=0;i<40;i++)c.restore();c.setTransform(window.HWK||1,0,0,window.HWK||1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.filter='none'}catch(e){}
+ const r=gd0.apply(this,arguments);try{const m=document.getElementById('pc').getContext('2d').getTransform();const kk=window.HWK||1;if(Math.abs(m.a-kk)>1e-6||Math.abs(m.d-kk)>1e-6||m.e!==0||m.f!==0)add('CANVAS','الـtransform مش متصفّر بعد الرسم: '+tf())}catch(e){}return r}}catch(e){}
 let inN=0;function fixIn(){let bad=[];try{if(!isFinite(GJX)){bad.push('GJX='+GJX);GJX=0}}catch(e){}try{if(!isFinite(GJY)){bad.push('GJY='+GJY);GJY=0}}catch(e){}try{for(const k of['x','y','q','p','s','t','w','r'])if(typeof GLI[k]==='number'&&!isFinite(GLI[k])){bad.push('GLI.'+k+'='+GLI[k]);GLI[k]=0}}catch(e){}if(bad.length&&inN<3){inN++;add('INPUT-NAN','قيمة NaN في الجويستيك/الإدخال واتصلّحت: '+bad.join(' , ')+' | dtv='+(GM&&GM.dtv)+' lt='+(GM&&GM.lt)+' me='+(GM&&GM.me)+' GJX='+GJX+' GJY='+GJY+' keys='+JSON.stringify(GKY))}}
 try{const g1=gloop;gloop=function(){fixIn();const r=g1.apply(this,arguments);try{lastDrawn=cnt;const g=GM;if(g&&!g.paused&&!g.cut&&!g.rpl&&!g.over&&!g.st&&cnt===0){if(++zero>90&&!zl){zl=1;add('INVISIBLE','اللاعيبة مش بتتحسم (dpl=0) بقالها 1.5ث من غير ايرور')}}else{zero=0;zl=0}cnt=0}catch(e){}return r}}catch(e){}
 if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
@@ -2863,7 +2864,7 @@ function siuSVG(o,num,nm){
  <g transform="translate(0 0)" opacity="0"><animate attributeName="opacity" values="0;0;.42;.28" keyTimes="0;.3816;.43;1" dur="${D}" fill="freeze"/><g><animateTransform attributeName="transform" type="rotate" from="0 400 220" to="360 400 220" dur="14s" repeatCount="indefinite"/>${rays}</g></g>
  <circle cx="400" cy="230" r="170" fill="url(#siuH)" opacity="0"><animate attributeName="opacity" values="0;0;.9;.5" keyTimes="0;.3816;.44;1" dur="${D}" fill="freeze"/></circle>
  <rect y="258" width="800" height="80" fill="#0b1226"/>${crowd}${fl}
- <rect y="322" width="800" height="16" fill="#b91c1c"/><text y="334" font-family="Cairo,sans-serif" font-weight="800" font-size="11" fill="#fff" opacity=".9">${Array(10).fill('<tspan>حواري العجمي ⚽   ★   </tspan>').join('')}</text>
+ <rect y="322" width="800" height="16" fill="#b91c1c"/><text y="334" font-family="Cairo,sans-serif" font-weight="800" font-size="11" fill="#fff" opacity=".9">${Array(10).fill('<tspan>حواري العجمي برعاية عمو يس ياسر 🫡   ★   </tspan>').join('')}</text>
  <rect y="338" width="800" height="62" fill="url(#siuP)"/><g opacity=".25">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*100}" y="338" width="50" height="62" fill="#fff"/>`).join('')}</g>
  <ellipse cx="400" cy="348" rx="58" ry="9" fill="#000" opacity=".55">${sp()}</ellipse>
  <ellipse cx="400" cy="348" rx="0" ry="0" fill="none" stroke="#fde047" stroke-width="5" opacity="0"><animate attributeName="rx" from="30" to="420" dur=".9s" begin="1.45s" fill="freeze"/><animate attributeName="ry" from="5" to="70" dur=".9s" begin="1.45s" fill="freeze"/><animate attributeName="opacity" values="0;1;0" dur=".9s" begin="1.45s" fill="freeze"/></ellipse>
@@ -4011,6 +4012,85 @@ try{const R=g$('s-reg');if(R&&window.HWV){
  let last=null;const sync=()=>{const lg=R.classList.contains('lgm');if(lg===last)return;last=lg;if(lg){cancelAnimationFrame(raf);R.classList.remove('lit');setTimeout(()=>{if(R.classList.contains('lgm'))R.classList.add('lit')},650)}else shot()};
  new MutationObserver(sync).observe(R,{attributes:true,attributeFilter:['class']});sync();
 }}catch(e){console.error('hw auth',e)}
+})();
+</script>
+
+<style id="hw-v14-css">
+/* الاحتفال على أرض الملعب نفسها (من غير مربع) */
+#hwpit{position:absolute;z-index:8;pointer-events:none}
+#hwpit svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.hwov,#cel2,#gcel{display:none!important}
+/* شريط الجون زي الدوري المصري */
+#hwgb{position:absolute;left:0;right:0;top:24%;z-index:12;pointer-events:none;display:flex;justify-content:center;direction:rtl;font-family:Cairo,sans-serif;overflow:hidden;padding:0 8px}
+#hwgb .bd{position:relative;display:flex;align-items:stretch;min-width:min(86%,640px);max-width:98%;height:clamp(40px,12vh,58px);border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#0b1220f2,#101a30f2);box-shadow:0 10px 34px #000b,0 0 0 2px #fde047;transform:translateX(115%);animation:hwgbIn .5s cubic-bezier(.2,.9,.25,1) forwards,hwgbOut .45s ease-in 3.3s forwards}
+#hwgb .gl{display:flex;align-items:center;gap:6px;padding:0 14px;background:linear-gradient(180deg,#fde047,#f59e0b);color:#1b1400;font:900 clamp(15px,4.6vh,22px) Cairo,sans-serif;white-space:nowrap;animation:hwgbPulse .7s ease-in-out 3}
+#hwgb .tn{display:flex;align-items:center;justify-content:center;padding:0 16px;min-width:26%;font:900 clamp(14px,4.2vh,20px) Cairo,sans-serif;background:linear-gradient(90deg,var(--c1),var(--c1)dd);color:var(--t);text-shadow:0 1px 3px #0006;white-space:nowrap}
+#hwgb .tn:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,#fff5 50%,transparent 60%);transform:translateX(-120%);animation:hwgbShine 1s ease .5s 2}
+#hwgb .sn{flex:1;display:flex;align-items:center;justify-content:center;padding:0 12px;color:#fff;font:800 clamp(13px,3.8vh,18px) Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hwgb .sr{display:flex;align-items:center;gap:7px;padding:0 14px;background:#000a;color:#fde047;font:900 clamp(16px,5vh,24px) Cairo,sans-serif;direction:ltr}
+#hwgb .sr i{font-style:normal;color:#fff;opacity:.7}
+@keyframes hwgbIn{to{transform:none}}
+@keyframes hwgbOut{to{transform:translateX(-120%);opacity:0}}
+@keyframes hwgbPulse{50%{filter:brightness(1.25)}}
+@keyframes hwgbShine{to{transform:translateX(140%)}}
+</style>
+<script id="hw-v14">
+(function(){'use strict';
+const $i=id=>document.getElementById(id),K=window.HWK||1;
+/* ===== 1) ملعب بدقة عالية (مكانه كان 800×400 ومتمدد = مغبّش) ===== */
+try{const gd=gdraw;gdraw=function(){const cv=$i('pc');if(cv){const w=Math.round(800*K),h=Math.round(400*K);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv.getContext('2d').setTransform(K,0,0,K,0,0)}return gd.apply(this,arguments)}}catch(e){console.error('hw14 hires',e)}
+/* ===== 2) اللاعب اللي بيحتفل بيتشال من الملعب والاحتفال بيتعمل مكانه ===== */
+try{const d0=dpl;dpl=function(c,p){if(p&&p._hid)return;return d0.apply(this,arguments)}}catch(e){}
+try{const f0=HWV.FX.flash;HWV.FX.flash=function(L){const sv=L&&L.ownerSVGElement;if(sv&&sv.parentNode&&sv.parentNode.id==='hwpit')return;return f0.apply(this,arguments)}}catch(e){}
+let cur=null;
+function kill(){if(!cur)return;const o=cur;cur=null;o.alive=0;cancelAnimationFrame(o.raf);clearTimeout(o.to);try{HWV.stop(o.svg)}catch(e){}o.box.remove();if(o.sc)o.sc._hid=0}
+function mkCx(sc){const g=GM;let cx={};try{cx=hwCtx({n:sc.n})}catch(e){}
+ const tm=(g.tm&&g.tm[sc.t])||{};let c1=tm.c1,c2=tm.c2||'#fff';if(sc.t&&g.tm[0]&&tm.c1===g.tm[0].c1){c1=tm.c2||'#fff';c2=tm.c1}
+ if(c1)cx=Object.assign({},cx,{c1,c2});
+ const mine=sc.t===g.me&&g.c&&g.c[sc.t]===sc.i;if(!mine)cx=Object.assign({},cx,{photo:''});return cx}
+function pitchPlay(sc,it,cx,T){kill();const g=GM,pw=$i('pw'),pc=$i('pc');if(!g||!pw||!pc||!window.HWV)return;
+ const box=document.createElement('div');box.id='hwpit';box.innerHTML='<svg viewBox="0 0 800 400" preserveAspectRatio="none"><g class="hwG"><g class="L0"></g><g class="PL"></g><g class="L1"></g></g></svg>';pw.appendChild(box);
+ const svg=box.firstChild,G=svg.querySelector('.hwG'),o=cur={box,svg,sc,g,alive:1,raf:0,to:0},wx=sc.x,wy=sc.y;sc._hid=1;
+ const place=()=>{if(!o.alive)return;if(GM!==g){kill();return}
+  box.style.left=pc.offsetLeft+'px';box.style.top=pc.offsetTop+'px';box.style.width=pc.offsetWidth+'px';box.style.height=pc.offsetHeight+'px';
+  const q=pr(wx,wy,0),k=.8*q[2],half=150*k;let px=q[0];px=Math.max(half+12,Math.min(800-half-12,px));
+  G.setAttribute('transform','translate('+(px-160*k)+' '+(q[1]-160*k)+') scale('+k+')');o.raf=requestAnimationFrame(place)};
+ place();
+ try{HWV.play(svg,Object.assign({},it,{kind:'cel'}),cx)}catch(e){console.error('hw14 play',e)}
+ o.to=setTimeout(()=>{if(cur===o)kill()},T*1000+500)}
+function proCel(sc,idx){const g=GM;if(!g||!sc||!window.HWV)return;const L=HWV.CEL;idx=((idx%L.length)+L.length)%L.length;
+ const it={kind:'cel',idx,n:L[idx][0]};let T=4.5;try{T=HWV.scene('cel',idx,{}).T}catch(e){}
+ g.celDone=1;g.fr=Math.max(g.fr||0,T+.6);g.cel={t:0,n:sc.n,s:it.n};g.celSc=sc;sc.mv={k:'cheer',t:0,T:T+1};
+ if(g.mode!=='guest'){try{g.cs={q:(g.cs?g.cs.q:0)+1,i:100+idx,p:g.p.indexOf(sc)}}catch(e){}}
+ pitchPlay(sc,it,mkCx(sc),T)}
+/* اللاعب بتاعي: اللي اختاره من الـ6 بتوعه */
+window.hwGoal=function(sc,id){const g=GM;if(!g||g.celDone)return;g.celDone=1;try{const e=$i('hwpick');if(e)e.style.display='none'}catch(x){}try{gcelHide()}catch(x){}
+ const it=(window.hwIT&&(hwIT(id)||hwIT('c0')))||{idx:0};let idx=0;try{idx=hwKind(it)==='cel'?(it.idx||0):0}catch(x){}
+ proCel(sc,idx);
+ if(sc.t===g.me){try{S.coins+=10;g.skR=(g.skR||0)+10;save();gpop(sc.x,sc.y,80,'🎉 +🪙10')}catch(x){}}};
+/* لاعيبة الفريق التاني / الصديق: احتفاليات احترافية بدل الثابتة القديمة */
+const hsh=s=>{let x=0;for(const ch of String(s))x=(x*31+ch.charCodeAt(0))|0;return Math.abs(x)};
+try{const gs=gcelStart;gcelStart=function(sc,id,hu){const g=GM;if(!g||g.celDone)return;try{gcelHide()}catch(e){}
+ const idx=id==='siu'?1:hsh(id+':'+g.p.indexOf(sc))%HWV.CEL.length;proCel(sc,idx)}}catch(e){console.error(e)}
+try{const gg0=gGuestCel;gGuestCel=function(i,pi){const g=GM;if(!g||g.mode!=='guest'||i<100)return gg0.apply(this,arguments);const sc=g.p[pi];if(!sc)return;try{g.celDone=0;proCel(sc,i-100);g.cx=sc.x}catch(e){console.error(e)}}}catch(e){}
+try{const ge=gGuestCelEnd;gGuestCelEnd=function(){kill();return ge.apply(this,arguments)}}catch(e){}
+try{const k0=gko;gko=function(){kill();return k0.apply(this,arguments)}}catch(e){}
+try{const q0=gquit;gquit=function(){kill();return q0.apply(this,arguments)}}catch(e){}
+/* ===== 3) شريط الجون (زي الدوري المصري) ===== */
+const lum=h=>{h=String(h||'#fff').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16)||0;return(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255};
+const esc2=t=>String(t==null?'':t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let seen=null,gref=null,bt=0;
+function banner(g,t,sc){const pw=$i('pw');if(!pw)return;const old=$i('hwgb');if(old)old.remove();clearTimeout(bt);
+ const tm=g.tm[t]||{},c1=tm.c1||'#16a34a',dark=lum(c1)<.55;
+ const el=document.createElement('div');el.id='hwgb';
+ el.innerHTML='<div class="bd" style="--c1:'+esc2(c1)+';--t:'+(dark?'#fff':'#111')+'"><div class="gl">⚽ جـــوووول</div><div class="tn">'+esc2(tm.n||'الفريق')+'</div><div class="sn">'+(sc&&sc.n?esc2(sc.n):'')+'</div><div class="sr"><b>'+g.sc[0]+'</b><i>-</i><b>'+g.sc[1]+'</b></div></div>';
+ pw.appendChild(el);bt=setTimeout(()=>el.remove(),4000)}
+setInterval(()=>{const g=GM;if(cur&&cur.g!==g)kill();if(!g||!g.sc){seen=null;gref=null;return}
+ if(gref!==g){gref=g;seen=[g.sc[0],g.sc[1]];return}
+ for(let t=0;t<2;t++){if(g.sc[t]>seen[t]){seen[t]=g.sc[t];const sc=g.celSc&&g.celSc.t===t?g.celSc:null;banner(g,t,sc)}else if(g.sc[t]<seen[t])seen[t]=g.sc[t]}},100);
+/* ===== 4) الترقيصات: اللي اتجهزت بس ===== */
+try{const dt=window.drbTick;window.drbTick=function(){try{const d=S&&S.shop&&S.shop.lo&&S.shop.lo.drb;if(!d||!d.length||(d.length===1&&d[0]==='d0'&&!S.shop.drbSet))return}catch(e){return}return dt.apply(this,arguments)};
+ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-lo]');if(b&&/^d/.test(b.dataset.lo||'')&&S&&S.shop){S.shop.drbSet=1;try{save()}catch(x){}}},true)}catch(e){}
 })();
 </script>
 
