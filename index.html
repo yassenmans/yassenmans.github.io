@@ -219,6 +219,8 @@ tr:nth-child(even) td{background:color-mix(in srgb,var(--line) 25%,transparent)}
 #ppc{font:800 12px Cairo;min-width:70px;text-shadow:0 1px 3px #000}
 #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,#22323b,#0f161b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s,visibility .6s}
 #splash.out{opacity:0;visibility:hidden}
+#splash .sptip{color:#fde68a;font-weight:800;font-size:15px;text-align:center;padding:0 24px;font-family:Cairo,sans-serif;text-shadow:0 2px 8px #000a;animation:spTip 1.4s ease-in-out infinite alternate}
+@keyframes spTip{from{opacity:.7;transform:translateY(0)}to{opacity:1;transform:translateY(-3px)}}
 #splash img{width:min(88vw,440px);aspect-ratio:1;object-fit:cover;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 62%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 62%,transparent 71%);filter:drop-shadow(0 0 40px #f4c20d55);animation:spIn .8s cubic-bezier(.2,.9,.3,1.2) both}
 #splash .ld{width:min(48vw,180px);height:5px;border-radius:5px;background:#ffffff22;overflow:hidden}
 #splash .ld i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#f4c20d,#fff3b0);border-radius:5px;animation:spLd 1.1s ease-in-out infinite alternate}
@@ -300,7 +302,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
-<div id="splash"><img id="spl" alt="حواري العجمي"><div class="ld"><i></i></div></div>
+<div id="splash"><img id="spl" alt="حواري العجمي"><div class="ld"><i></i></div><div class="sptip">روح ادّي نظرة كده على محل الحلويات هيعجبك😉</div></div>
 <script>window.HWK=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));</script>
 <script src="logos.js"></script><script>document.getElementById('spl').src=HWLOGO;(function(){var t0=Date.now(),sp=document.getElementById('splash'),done=0;function go(){if(done)return;done=1;var w=Math.max(0,1600-(Date.now()-t0));setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove()},800)},w)}addEventListener('load',go);setTimeout(go,4500)})();</script>
 <main>
@@ -3710,7 +3712,7 @@ function play(svg,it,c){stopS(svg);const q=s=>svg.querySelector(s),PL=q('.PL'),L
  const kind=it.kind||(it.cat==='ev'?it.base:it.cat),s=scene(kind,it.idx||0,c),acts=mk(s,ctxW(c)).map(a=>c&&c.def&&a.o===DG?Object.assign({},a,{o:Object.assign({},DG,c.def)}):a).map(a=>{const g=document.createElementNS(NS,'g');g.innerHTML=fig(a.o);PL.appendChild(g);return{F:refs(g),a,tr:track(a.k)}});
  let B=null;if(s.ball){const g=document.createElementNS(NS,'g');g.innerHTML=BALL;PL.appendChild(g);B={g,tr:btrack(s.ball)}}
  const fq=(s.fx||[]).slice().sort((a,b)=>a[0]-b[0]);let cap=!!s.cap;const t0=performance.now();let raf;
- const loop=n=>{const t=(n-t0)/1000,tt=Math.min(t,s.T);acts.forEach(c=>apply(c.F,c.tr(tt),c.a.ox||0,c.a.oy,c.a.sc));if(B)bapply(B.g,B.tr,tt);
+ const SPD=it.sp||1;const loop=n=>{const t=(n-t0)/1000*SPD,tt=Math.min(t,s.T);acts.forEach(c=>apply(c.F,c.tr(tt),c.a.ox||0,c.a.oy,c.a.sc));if(B)bapply(B.g,B.tr,tt);
   while(fq.length&&fq[0][0]<=t){const f=fq.shift();if(FX[f[1]])FX[f[1]](L1||PL,f[2],f[3])}
   if(cap&&t>=s.cap[0]){cap=false;capText(L1||PL,s.cap[1])}
   if(t<s.T+.2)raf=requestAnimationFrame(loop);else if(it.loop)setTimeout(()=>play(svg,it,c),600)};
@@ -4104,7 +4106,7 @@ const EMO={flick:'🎩',spin:'🌀',step:'🪄',rabona:'🦵'},COL={flick:['#fde
 const nmOf=it=>String(it.n||'').replace('ترقيصة ','').replace(/\s*\(.*\)/,'');
 function eq(){let l=[];try{l=window.hwLo('drb')}catch(e){}if(!l||!l.length)l=[{n:'ترقيصة الإلاستيكو (رونالدينيو)',idx:0}];return l.slice(0,3)}
 const st=document.createElement('style');st.textContent='#gsk{flex-wrap:nowrap;justify-content:flex-end;bottom:190px!important}#gsk .gb{font-size:8px!important;line-height:1.05;padding:2px!important;overflow:hidden;word-break:break-word}#gsk .gb i{font-size:18px!important}';document.head.appendChild(st);
-window.gskillN=function(k,it){const g=GM;if(!g)return;window._skn=nmOf(it)+' !';window._skd=it.idx!=null?it.idx+1:0;try{gskill(k)}finally{window._skn=null}};
+window.gskillN=function(k,it){const g=GM;if(!g)return;if(g.mode==='guest'&&window.hwFrontDef){const c=g.p[g.c[g.me]];if(c&&g.b.o===c&&!window.hwFrontDef(g,c)){window.hwNoDef();return}}window._skn=nmOf(it)+' !';window._skd=it.idx!=null?it.idx+1:0;try{gskill(k)}finally{window._skn=null;window._skd=0}};
 window.gskBuild=function(){const w=document.getElementById('gsk');if(!w)return;w.innerHTML='';eq().forEach((it,ix)=>{const k=KIND[it.idx]||'step',c=COL[k],b=document.createElement('button');b.className='gb';b.id=['sk3','sk2','sk4'][ix];b.style.cssText='--gc:'+c[1]+';background:radial-gradient(circle at 30% 25%,'+c[0]+','+c[1]+')';b.innerHTML='<i>'+EMO[k]+'</i>'+nmOf(it);b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();gskillN(k,it);if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}};w.appendChild(b)})};
 const gS9=gStart;gStart=function(){gS9.apply(this,arguments);try{gskBuild();document.getElementById('gsk').style.display='flex'}catch(e){}};
 /* --- 2) الضيف: يعمل ترقيصة + الكل يشوفها --- */
@@ -4209,9 +4211,14 @@ setInterval(()=>{if(!LV||!R||R.id!==LV.id)return;const n=Date.now(),d=n-(LV.sl||
 const PS=[['messi',/ميسي|messi/i],['ronaldo',/رونالدو|ronaldo/i],['salah',/صلاح|salah/i],['neymar',/نيمار|neymar/i],['mbappe',/مبابي|mbapp/i],['haaland',/هالاند|haaland/i]];
 window.hwPSnd=async function(p){try{if(!S||S.sound===false)return;const n=String((p&&p.n)||p||''),e=PS.find(x=>x[1].test(n));if(!e)return;initAudio();if(!AC)return;
  const b=await sndLoad(e[0]);if(!b)return;const src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start()}catch(x){}};
+const SPEED=5;
+/* أقرب مدافع قدام اللاعب فعلاً (مش أي حد في الملعب) */
+function frontDef(g,c){let best=null,bd=1e9;const d=c.fx||1;g.p.forEach(o=>{if(!o||o.t===c.t||!o.k||o.out)return;const dx=(o.x-c.x)*d,dy=o.y-c.y;if(dx>-4&&dx<=100&&Math.abs(dy)<=42){const h=Math.hypot(dx,dy*1.4);if(h<bd){bd=h;best=o}}});return best}
+function noDef(){try{toast('مفيش لاعب قدامك عشان ترقّصه يا ريّس 😅');const e=document.getElementById('toast');clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},1500)}catch(x){}}
+window.hwFrontDef=frontDef;window.hwNoDef=noDef;
 function end(g,ok){const D=g.dr;if(!D)return;g.dr=null;clearTimeout(D.to);try{HWV.stop(D.svg)}catch(e){}D.box.remove();D.c._hid=0;if(D.o)D.o._hid=0;if(ok&&GM===g)D.done()}
 function show(g,c,idx,done){const pw=document.getElementById('pw'),pc=document.getElementById('pc');if(!pw||!pc||!window.HWV)return false;
- const near=g.p.filter(o=>o.t!==c.t&&o.k&&!o.out).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0];
+ const near=frontDef(g,c)||g.p.filter(o=>o.t!==c.t&&o.k&&!o.out).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0];
  const col=p=>{const m=g.tm[p.t]||{},z=g.tm[0]||{};return p.t&&m.c1===z.c1?{c1:m.c2||'#fff',c2:m.c1}:{c1:m.c1,c2:m.c2||'#fff'}};
  const lk=p=>({skin:glook(p).sk,hair:glook(p).hc,num:JN[p.k]||p.k+1});
  const cx=Object.assign({photo:c.img||PH[c.n]||''},col(c),lk(c));if(near)cx.def=Object.assign(col(near),lk(near));
@@ -4220,9 +4227,10 @@ function show(g,c,idx,done){const pw=document.getElementById('pw'),pc=document.g
  const svg=box.firstChild,q=pr(c.x,c.y,0),k=.9*q[2],d=(g.me?-c.fx:c.fx)>=0?1:-1;
  let x0=q[0]-d*30*k;const far=x0+d*300*k;if(far>790)x0-=far-790;if(far<10)x0+=10-far;
  svg.querySelector('.hwG').setAttribute('transform','translate('+x0+' '+(q[1]-160*k)+') scale('+(d*k)+' '+k+')');
- let sc;try{sc=HWV.play(svg,{kind:'drb',idx},cx)}catch(e){console.error(e)}if(!sc){box.remove();return false}
- c._hid=1;if(near)near._hid=1;const D=g.dr={box,svg,c,o:near,done:()=>done(near)};D.to=setTimeout(()=>end(g,GM===g),sc.T*1000+150);return true}
-const gd=gdoSkill;gdoSkill=function(c,k){const g=GM,sd=window._skd|0;if(g&&g.dr)return 0;const r=gd.apply(this,arguments);
+ let sc;try{sc=HWV.play(svg,{kind:'drb',idx,sp:SPEED},cx)}catch(e){console.error(e)}if(!sc){box.remove();return false}
+ c._hid=1;if(near)near._hid=1;const D=g.dr={box,svg,c,o:near,done:()=>done(near)};D.to=setTimeout(()=>end(g,GM===g),sc.T*1000/SPEED+150);return true}
+const gd=gdoSkill;gdoSkill=function(c,k){const g=GM,sd=window._skd|0;if(g&&g.dr)return 0;
+ if(g&&c&&sd&&g.b.o===c&&!c.mv&&!c.fl&&!c.sl&&!g.fr&&!g.st&&!g.cut&&!g.over&&!g.paused&&!g.sp&&!((c['cd'+k]||0)>performance.now())&&!frontDef(g,c)){if(c.t===g.me&&g.hum[c.t]&&g.c[c.t]===c.i)noDef();return 0}const r=gd.apply(this,arguments);
  if(!r||!sd||!g||!c)return r;const b=g.b;if(!(b.o===c||(!b.o&&b.kc===c)))return r;
  c.mv=null;b.o=c;b.vx=b.vy=b.vz=0;b.z=0;
  show(g,c,sd-1,near=>{const dir=c.fx;c.x=cl(c.x+dir*120,20,FL-20);b.o=c;b.x=c.x+dir*10;b.y=c.y;b.z=0;c.prot=performance.now()+900;
