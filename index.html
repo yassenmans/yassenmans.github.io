@@ -4211,7 +4211,7 @@ setInterval(()=>{if(!LV||!R||R.id!==LV.id)return;const n=Date.now(),d=n-(LV.sl||
 const PS=[['messi',/ميسي|messi/i],['ronaldo',/رونالدو|ronaldo/i],['salah',/صلاح|salah/i],['neymar',/نيمار|neymar/i],['mbappe',/مبابي|mbapp/i],['haaland',/هالاند|haaland/i]];
 window.hwPSnd=async function(p){try{if(!S||S.sound===false)return;const n=String((p&&p.n)||p||''),e=PS.find(x=>x[1].test(n));if(!e)return;initAudio();if(!AC)return;
  const b=await sndLoad(e[0]);if(!b)return;const src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start()}catch(x){}};
-const SPEED=1.7;
+const SPEED=2.4;
 /* أقرب مدافع قدام اللاعب فعلاً (مش أي حد في الملعب) */
 function frontDef(g,c){let best=null,bd=1e9;const d=c.fx||1;g.p.forEach(o=>{if(!o||o.t===c.t||!o.k||o.out)return;const dx=(o.x-c.x)*d,dy=o.y-c.y;if(dx>-4&&dx<=100&&Math.abs(dy)<=42){const h=Math.hypot(dx,dy*1.4);if(h<bd){bd=h;best=o}}});return best}
 function noDef(){try{toast('مفيش لاعب قدامك عشان ترقّصه يا ريّس 😅');const e=document.getElementById('toast');clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},1500)}catch(x){}}
@@ -4224,7 +4224,7 @@ function show(g,c,idx,done){const pw=document.getElementById('pw'),pc=document.g
  const cx=Object.assign({photo:c.img||PH[c.n]||''},col(c),lk(c));if(near)cx.def=Object.assign(col(near),lk(near));
  const box=document.createElement('div');box.id='hwdr';box.style.cssText='position:absolute;pointer-events:none;overflow:hidden;z-index:3;left:'+pc.offsetLeft+'px;top:'+pc.offsetTop+'px;width:'+pc.offsetWidth+'px;height:'+pc.offsetHeight+'px';
  box.innerHTML='<svg viewBox="0 0 800 400" preserveAspectRatio="none" style="width:100%;height:100%"><g class="hwG"><g class="L0"></g><g class="PL"></g><g class="L1"></g></g></svg>';pw.appendChild(box);
- const svg=box.firstChild,q=pr(c.x,c.y,0),k=.9*q[2],d=(g.me?-c.fx:c.fx)>=0?1:-1;
+ const svg=box.firstChild,q=pr(c.x,c.y,0),k=1.5*q[2],d=(g.me?-c.fx:c.fx)>=0?1:-1;
  let x0=q[0]-d*30*k;const far=x0+d*300*k;if(far>790)x0-=far-790;if(far<10)x0+=10-far;
  svg.querySelector('.hwG').setAttribute('transform','translate('+x0+' '+(q[1]-160*k)+') scale('+(d*k)+' '+k+')');
  let sc;try{sc=HWV.play(svg,{kind:'drb',idx,sp:SPEED},cx)}catch(e){console.error(e)}if(!sc){box.remove();return false}
