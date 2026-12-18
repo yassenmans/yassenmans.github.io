@@ -4463,6 +4463,13 @@ function biz(){if(!S)return;const B=bzB(),h=bzH(),p=bzP();
 document.addEventListener('click',e=>{if(e.target.closest('#bizb'))biz()});
 /* الخزنة اتلغت: أي فلوس كانت فيها بترجعلك */
 setInterval(()=>{try{if(S&&S.vault&&typeof S.vault==='object'){const v=S.vault,t=(v.a|0)*200+(v.b|0)*100+(v.c|0)*50;delete S.vault;if(t)S.coins+=t;save();if(t)toast('رجّعتلك '+t+' جنيه من الخزنة 💵')}}catch(e){}},2500);
+/* ---------- مفيش رجوع لأول الصفحة بعد أي ضغطة ---------- */
+const ttl=h=>{const x=/<b>([^<]*)<\/b>/.exec(h||'');return x?x[1]:''};let lastSc=null;
+const snap=()=>{const p=document.querySelector('#modal .panel');if(!p)return null;return{t:Date.now(),title:ttl(p.innerHTML),p:p.scrollTop,in:[...p.querySelectorAll('div[style*="max-height"]')].map(x=>x.scrollTop)}};
+const om1=openM;openM=function(h,on){const m=document.getElementById('modal'),open=m&&m.className==='on';let s=null;try{s=open?snap():(lastSc&&Date.now()-lastSc.t<400?lastSc:null)}catch(e){}const r=om1.apply(this,arguments);
+ if(s&&s.title&&s.title===ttl(h)){const ap=()=>{const p=document.querySelector('#modal .panel');if(!p)return;p.scrollTop=s.p;p.querySelectorAll('div[style*="max-height"]').forEach((x,i)=>{if(s.in[i]!=null)x.scrollTop=s.in[i]})};ap();requestAnimationFrame(ap);setTimeout(ap,60)}return r};
+const cm1=closeM;closeM=function(){try{lastSc=snap()}catch(e){}return cm1.apply(this,arguments)};
+let lastTab=null;const hb1=hub;hub=function(){const y=window.scrollY||document.documentElement.scrollTop||0,same=lastTab===tab;const r=hb1.apply(this,arguments);lastTab=tab;if(same&&y>0){const ap=()=>window.scrollTo(0,y);ap();requestAnimationFrame(ap);setTimeout(ap,60)}return r};
 }catch(e){console.error('v15',e)}})();
 </script>
 </body>
