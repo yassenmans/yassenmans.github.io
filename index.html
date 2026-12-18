@@ -3766,9 +3766,9 @@ const EVD=[['e0','هدية الجمعة','plays',2,200,0,'العب ماتشين'
 EVD.forEach((e,i)=>{const d=i%2;ITEMS.push(Object.assign({id:e[0],cat:'ev',base:d?'drb':'cel',n:e[1],p:0,ex:1,h:(i*61+40)%360,ev:e},d?{idx:(i*3)%16,kind:'drb'}:{idx:(i*5+2)%30,kind:'cel'}))});
 
 /* ===== الأصوات ===== */
-const SFILES=Object.assign({z8:'salah.mp3',z0:'messi.mp3',z4:'sui.mp3'},window.SND_FILES||{});/* صوت تشجيع الجون لكل لاعب: الملفات جنب index.html */
+const SFILES=Object.assign({z8:'salah.mp3',z0:'messi.mp3',z4:'sui.mp3',zb:'benzema.mp3'},window.SND_FILES||{});/* صوت تشجيع الجون لكل لاعب: الملفات جنب index.html */
 const STY=['صوت الجون'];
-const SPL=[['محمد صلاح','salah mohamed mo صلاح محمد مو','z8',5,140],['ميسي','messi lionel leo ميسي ليونيل','z0',5,205],['كرستيانو رونالدو','cristiano ronaldo cr7 siu كرستيانو كريستيانو رونالدو سيو','z4',20,0]];
+const SPL=[['محمد صلاح','salah mohamed mo صلاح محمد مو','z8',5,140],['ميسي','messi lionel leo ميسي ليونيل','z0',5,205],['كرستيانو رونالدو','cristiano ronaldo cr7 siu كرستيانو كريستيانو رونالدو سيو','z4',20,0],['كريم بنزيما','benzema karim كريم بنزيما كريم','zb',10,45]];
 SPL.forEach((x,pi)=>ITEMS.push({id:x[2],cat:'snd',n:x[0]+' - صوت الجون',p:x[3],pl:pi,ty:0,fx:0,h:x[4]}));
 const nz=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 ITEMS.forEach(i=>{if(i.cat==='snd')i.kw=nz(SPL[i.pl][0]+' '+SPL[i.pl][1])});/* البحث بالاسم بس */
@@ -4270,7 +4270,7 @@ setInterval(()=>{if(!LV||!R||R.id!==LV.id)return;const n=Date.now(),d=n-(LV.sl||
 <script>
 /* v44: الترقيصة في الماتش = نفس مشهد التجربة بالظبط + صوت اللاعب */
 (function(){
-const PS=[['messi',/ميسي|messi/i],['ronaldo',/رونالدو|ronaldo/i],['salah',/صلاح|salah/i],['neymar',/نيمار|neymar/i],['mbappe',/مبابي|mbapp/i],['haaland',/هالاند|haaland/i]];
+const PS=[['messi',/ميسي|messi/i],['ronaldo',/رونالدو|ronaldo/i],['salah',/صلاح|salah/i],['neymar',/نيمار|neymar/i],['mbappe',/مبابي|mbapp/i],['haaland',/هالاند|haaland/i],['benzema',/بنزيما|benzema/i]];
 window.hwPSnd=async function(p){try{if(!S||S.sound===false)return;const n=String((p&&p.n)||p||''),e=PS.find(x=>x[1].test(n));if(!e)return;initAudio();if(!AC)return;
  const b=await sndLoad(e[0]);if(!b)return;const src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start()}catch(x){}};
 const SPEED=2.4;
