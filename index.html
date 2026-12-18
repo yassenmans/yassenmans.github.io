@@ -1050,7 +1050,7 @@ const initAudio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioConte
 /* صوت الجمهور: لو فيه ملف حقيقي في فولدر sounds/ بيشغله (ahly.mp3, zamalek.mp3, pyramids.mp3, masry.mp3, goal.mp3)، غير كده بيولّد هدير مدرجات من ضوضاء وردية بدل أي صوت روبوت */
 const SNDF={'الأهلي':'ahly','الزمالك':'zamalek','بيراميدز':'pyramids','المصري':'masry'},SB={};
 /* أي اسم/امتداد من دول بيشتغل: حط الملف في sounds/ بأي اسم منهم */
-const SNDA={goal:['goal','cheer','crowd','stadium','applause','roar'],ahly:['ahly','alahly','al-ahly'],zamalek:['zamalek','zamalk'],pyramids:['pyramids','pyramid'],masry:['masry','almasry','masri'],whistle:['whistle','boo','referee'],boo:['boo','booing']},SNDX=['mp3','ogg','wav','m4a','webm'];
+const SNDA={ronaldo:['sui','siu','ronaldo','cr7'],goal:['goal','cheer','crowd','stadium','applause','roar'],ahly:['ahly','alahly','al-ahly'],zamalek:['zamalek','zamalk'],pyramids:['pyramids','pyramid'],masry:['masry','almasry','masri'],whistle:['whistle','boo','referee'],boo:['boo','booing']},SNDX=['mp3','ogg','wav','m4a','webm'];
 const SNDD=['sounds/','','./sounds/','/sounds/','/'];
 function sndLoad(k){if(!AC)return Promise.resolve(null);if(SB[k]instanceof Promise||SB[k])return Promise.resolve(SB[k]);
  return SB[k]=(async()=>{
@@ -2886,7 +2886,7 @@ function siuOverlay(sc,T){
  window.hwShowCel('siu','<div class="shk"><div class="zm">'+siuSVG(o,num,lat)+'</div></div><div class="fl"></div>','🕺 SIUUUU · '+nm,T)}
 let SIUSRC=null;
 async function siuSound(){try{if(!S||S.sound===false)return;initAudio();if(!AC)return;try{SIUSRC&&SIUSRC.stop()}catch(e){}
- const b=await sndLoad('goal');
+ const b=(await sndLoad('ronaldo'))||(await sndLoad('goal'));
  if(b){const s=AC.createBufferSource(),gn=AC.createGain();s.buffer=b;gn.gain.value=1;s.connect(gn).connect(AC.destination);s.start();SIUSRC=s;return}
  if(window.speechSynthesis){const u=new SpeechSynthesisUtterance('Siiiu');u.lang='es-ES';u.rate=.8;u.pitch=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
 const gcs=gcelStart;
