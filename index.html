@@ -3950,9 +3950,9 @@ function speak(txt,it){try{const u=new SpeechSynthesisUtterance(txt),vs=speechSy
 const SBUF={};let SPT=0;
 async function sndBuf(f){if(SBUF[f])return SBUF[f];const c=scx();if(!c)throw 0;const r=await fetch(f);if(!r.ok)throw 0;return SBUF[f]=await c.decodeAudioData(await r.arrayBuffer())}
 function playSnd(it){if(!it)return;sndStop();const f=SFILES[it.id],tok=++SPT;
- if(f)(async()=>{try{const b=await sndBuf(f);if(tok!==SPT)return;const c=scx(),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();SN.push(s)}catch(e){}})();
+ if(f)(async()=>{try{const b=await sndBuf(f);if(tok!==SPT)return;const c=scx();try{c.state!=='running'&&await c.resume()}catch(e){}const s=c.createBufferSource(),gn=c.createGain();gn.gain.value=1;s.buffer=b;s.connect(gn).connect(c.destination);s.start();SN.push(s)}catch(e){}})();
  $$('.snc.pl').forEach(e=>e.classList.remove('pl'));const el2=document.querySelector('[data-sid="'+it.id+'"]');if(el2){el2.classList.add('pl');setTimeout(()=>el2.classList.remove('pl'),2800)}}
-window.hwPlaySnd=playSnd;
+window.hwPlaySnd=playSnd;['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{try{const c=scx();c&&c.state!=='running'&&c.resume()}catch(e){}},{passive:true}));
 let CSRC=null;
 window.hwCelSnd=async f=>{try{if(!S||S.sound===false)return;const b=await sndBuf(f),c=scx();if(!c)return;try{CSRC&&CSRC.stop()}catch(e){}const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();CSRC=s}catch(e){}};
 window.hwCelSndStop=()=>{try{CSRC&&CSRC.stop()}catch(e){}CSRC=null};
@@ -4528,7 +4528,7 @@ function fig(c,sgn){const si=-sgn;
  const view=b=>leg(-1,b)+leg(1,b)+base(b)+head(b)+arm(-1)+arm(1);
  const sh=ar(i=>i===10?24:i===9?34:36).join(';');
  return `<g transform="translate(400 352)"><g>${an('translate',X)}<ellipse cy="2" ry="7" fill="#000" opacity=".38"><animate attributeName="rx" values="${sh}" keyTimes="${KT}" dur="${D}s" fill="freeze"/></ellipse><g>${an('translate',Y)}<g>${an('scale',SQ,SQT)}<g>${'<animate attributeName="opacity" values="1;0;1" keyTimes="'+OT+'" calcMode="discrete" dur="'+D+'s" fill="freeze"/>'}${view(0)}</g><g opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="${OT}" calcMode="discrete" dur="${D}s" fill="freeze"/>${view(1)}</g></g></g></g></g>`}
-const IMS=['duo_a.webp','duo_b.webp'],IW=[92,98];IMS.forEach(u=>{try{new Image().src=u}catch(e){}});
+const IMS=['duo_a.webp','duo_b.webp'],IW=[90,98];IMS.forEach(u=>{try{new Image().src=u}catch(e){}});
 function spr(k,sgn){const w=IW[k];
  const V=[260,230,200,170,140,100,82,82,82,82,90,110,110,110],X=V.map(v=>sgn*v+' 0');
  const Y=[0,-4,0,-4,0,0,-3,0,-3,10,-80,0,0,0].map(v=>'0 '+v);
